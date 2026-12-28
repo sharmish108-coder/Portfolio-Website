@@ -369,9 +369,16 @@ function initAgent() {
   }
 
   function initialize() {
-    hands = new window.Hands({
-      locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/${f}`
-    });
+    try {
+      hands = new window.Hands({
+        locateFile: f => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/${f}`
+      });
+    } catch (e) {
+      statusElement.textContent = 'AI model failed to load — refresh page';
+      statusElement.style.color = '#F07BD0';
+      console.error('Hands init failed:', e);
+      return;
+    }
     hands.setOptions({
       maxNumHands: 2, modelComplexity: 1,
       minDetectionConfidence: 0.7, minTrackingConfidence: 0.7
@@ -384,8 +391,15 @@ function initAgent() {
       },
       width: 640, height: 480
     });
-    camera.start();
-    statusElement.textContent = 'Awaiting Gesture...';
+
+    try {
+      camera.start();
+      statusElement.textContent = 'Awaiting Gesture...';
+    } catch (e) {
+      statusElement.textContent = 'Camera access denied — enable camera to use gestures';
+      statusElement.style.color = '#F07BD0';
+      console.error('Camera start failed:', e);
+    }
   }
 
   function onResults(results) {

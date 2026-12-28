@@ -7256,3 +7256,240 @@ section {
   }
 }
 
+/* ══════════════════════════════════════════════════════════════════════════════
+   DYNAMIC ELEMENTS (dynamic.js)
+   Intro loader, neural network canvas, section navigator
+   ══════════════════════════════════════════════════════════════════════════════ */
+
+/* ── Intro Loader ── */
+.dyn-loader {
+  position: fixed;
+  inset: 0;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  z-index: 99999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+html[data-theme="light"] .dyn-loader {
+  background: var(--bg-surface, #FFFDF7);
+  color: var(--text-primary);
+}
+
+.dyn-loader-content {
+  text-align: center;
+}
+
+.dyn-loader-text {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent-soft);
+  margin-bottom: 1rem;
+}
+
+.dyn-loader-counter {
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: clamp(2rem, 8vw, 4rem);
+  font-weight: 800;
+  color: var(--text-primary);
+  margin-bottom: 1.5rem;
+}
+
+.dyn-loader-bar {
+  width: clamp(200px, 40vw, 400px);
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.dyn-loader-bar-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--accent-soft);
+  transition: width 0.1s ease;
+}
+
+.dyn-loader--fade {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ── Neural Network Canvas ── */
+.dyn-neural-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ── Section Navigator ── */
+.dyn-section-nav {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--glass-border);
+  border-radius: 9999px;
+  padding: 0.5rem 1rem;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+
+html[data-theme="light"] .dyn-section-nav {
+  background: rgba(255, 253, 247, 0.9);
+  border-color: rgba(240, 123, 208, 0.2);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.dyn-nav-btn {
+  background: var(--accent-soft);
+  border: none;
+  border-radius: 50%;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dyn-nav-btn:hover {
+  background: var(--accent);
+  transform: scale(1.05);
+}
+
+.dyn-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.dyn-nav-display {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 120px;
+}
+
+.dyn-nav-current {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent-soft);
+}
+
+.dyn-nav-sep {
+  color: var(--text-secondary);
+  opacity: 0.4;
+}
+
+.dyn-nav-total {
+  color: var(--text-secondary);
+  opacity: 0.6;
+  font-size: 0.85rem;
+}
+
+.dyn-nav-label {
+  font-family: var(--font-heading, 'Space Grotesk', sans-serif);
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ── Mobile adjustments ── */
+@media (max-width: 767px) {
+  .dyn-section-nav {
+    bottom: 1rem;
+    right: 1rem;
+    padding: 0.4rem 0.8rem;
+    gap: 0.5rem;
+  }
+
+  .dyn-nav-btn {
+    width: 40px;
+    height: 40px;
+    font-size: 0.9rem;
+  }
+
+  .dyn-nav-display {
+    min-width: auto;
+  }
+
+  .dyn-nav-label {
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .dyn-nav-current {
+    font-size: 0.9rem;
+  }
+
+  .dyn-nav-total {
+    font-size: 0.7rem;
+  }
+
+  .dyn-loader-bar {
+    width: 60vw;
+  }
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  .dyn-loader {
+    transition: none;
+  }
+
+  .dyn-loader-bar-fill {
+    transition: none;
+  }
+
+  .dyn-loader--fade {
+    display: none !important;
+  }
+
+  .dyn-neural-canvas {
+    display: none !important;
+  }
+
+  .dyn-section-nav {
+    transition: none;
+  }
+
+  .dyn-nav-btn {
+    transition: none;
+  }
+
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Ensure dynamic elements don't block clicks on desktop */
+@media (min-width: 768px) {
+  .dyn-section-nav {
+    pointer-events: auto;
+  }
+
+  .dyn-nav-btn {
+    pointer-events: auto;
+  }
+}
+
