@@ -1,5 +1,6 @@
 {
+  "framework": null,
   "cleanUrls": true,
-  "buildCommand": "node build-static.js",
+  "buildCommand": "npm run build",
   "outputDirectory": "dist"
 }
