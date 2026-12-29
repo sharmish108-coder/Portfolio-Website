@@ -1,304 +1,1048 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
-
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Creative Corner — Srishti Mishra</title>
-  <meta name="description" content="Artworks and creative expressions of Srishti Mishra." />
-  <script>
-    (function () {
-      try {
-        var savedTheme = localStorage.getItem('theme');
-        if (savedTheme === 'light') {
-          document.documentElement.setAttribute('data-theme', 'light');
-        } else {
-          document.documentElement.setAttribute('data-theme', 'light');
-        }
-      } catch (e) {
-        document.documentElement.setAttribute('data-theme', 'light');
-      }
-    })();
-  </script>
+  <title>Creative &amp; Library — Srishti Mishra</title>
+  <meta name="description" content="Creative Corner gallery of 16 original artworks and personal Library blog by Srishti Mishra." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap"
-    rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-  <!-- Bootstrap Icons CDN -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-  <!-- MediaPipe AI Agent Scripts -->
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3.1640029074/camera_utils.js"
-    crossorigin="anonymous"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1646424915/hands.js" crossorigin="anonymous"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,400;1,600;1,700&family=JetBrains+Mono:wght@400;500;600&family=Pacifico&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Inter Tight"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --bg-base: #FFFDFB;
+      --bg-tint: #FFF4F8;
+      --bg-butter: #FFF8D6;
+      --surface: #FFFFFF;
+      --ink: #2B1420;
+      --ink-soft: #633D50;
+      --pink: #E83E8C;
+      --pink-bright: #FF5C9D;
+      --pink-soft: #FFE4EE;
+      --pink-mid: #FFC2D9;
+      --pink-deep: #B82568;
+      --yellow: #FFD43B;
+      --yellow-soft: #FFF5C2;
+      --yellow-deep: #D99B00;
+      --footer-bg: #2B1420;
+      --border-ink: rgba(43, 20, 32, 0.14);
+      --nav-bg: rgba(255, 253, 251, 0.88);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      font-family: 'Inter Tight', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--ink);
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    #scroll-top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: 0%;
+      z-index: 100;
+      background: linear-gradient(90deg, var(--pink), var(--yellow), var(--pink-bright));
+      box-shadow: 0 2px 10px rgba(232, 62, 140, 0.4);
+    }
+
+    .floating-nav {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1160px, calc(100% - 24px));
+      z-index: 80;
+      background: var(--nav-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(43, 20, 32, 0.12);
+      border-radius: 999px;
+      box-shadow: 0 10px 30px rgba(232, 62, 140, 0.1), 0 2px 8px rgba(43, 20, 32, 0.05);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    .floating-nav.scrolled {
+      box-shadow: 0 14px 36px rgba(43, 20, 32, 0.12), 0 2px 10px rgba(232, 62, 140, 0.12);
+      border-color: rgba(232, 62, 140, 0.28);
+    }
+
+    #fairy-lights-wrap {
+      position: absolute;
+      top: calc(100% - 1px);
+      left: 30px;
+      right: 30px;
+      height: 48px;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+    .fairy-halo-outer, .fairy-halo-inner { transition: opacity 0.4s ease; opacity: 0; }
+    .fairy-bulb { transition: fill 0.35s ease, opacity 0.35s ease, filter 0.35s ease; }
+    @keyframes bulbTwinkle {
+      0%, 100% { opacity: 0.58; }
+      50% { opacity: 0.9; }
+    }
+    .fairy-bulb-group.is-lit .fairy-halo-outer { opacity: 0.68; animation: bulbTwinkle 2.6s ease-in-out infinite; }
+    .fairy-bulb-group.is-lit .fairy-halo-inner { opacity: 0.92; }
+    .fairy-bulb-group.is-lit .fairy-bulb { opacity: 1; filter: brightness(1.08); }
+    .fairy-bulb-group:not(.is-lit) .fairy-bulb { fill: #F3ECEF !important; opacity: 0.85; }
+    .fairy-bulb-group:not(.is-lit) .fairy-spec { opacity: 0.45; }
+
+    .btn-tactile {
+      background: var(--yellow);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      font-weight: 800;
+      box-shadow: 0 3px 0 var(--yellow-deep), 0 6px 0 var(--pink-deep), 0 10px 18px rgba(232, 62, 140, 0.22);
+      transition: transform 0.14s ease, filter 0.14s ease;
+      cursor: pointer;
+    }
+    .btn-tactile:hover { transform: translateY(-1px); filter: brightness(1.03); }
+
+    .btn-pink-solid {
+      background: var(--pink);
+      color: #FFFFFF;
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      font-weight: 700;
+      box-shadow: 4px 4px 0 var(--ink);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      cursor: pointer;
+    }
+    .btn-pink-solid:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); background: var(--pink-deep); }
+
+    .btn-white-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      border-radius: 16px;
+      font-weight: 700;
+      box-shadow: 4px 4px 0 var(--yellow);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      cursor: pointer;
+    }
+    .btn-white-outline:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--yellow); background: var(--yellow-soft); }
+
+    .hero-last { font-family: 'Pacifico', cursive; font-weight: 400; letter-spacing: 0.01em; padding-right: 4px; }
+    .underline-yellow { position: relative; display: inline-block; z-index: 1; }
+    .underline-yellow::after {
+      content: "";
+      position: absolute;
+      left: -3px;
+      right: -3px;
+      bottom: 4px;
+      height: 11px;
+      background: var(--yellow);
+      z-index: -1;
+      border-radius: 999px;
+      transform: rotate(-1.2deg);
+      opacity: 0.92;
+    }
+    .underline-pink { position: relative; display: inline-block; z-index: 1; }
+    .underline-pink::after {
+      content: "";
+      position: absolute;
+      left: -3px;
+      right: -3px;
+      bottom: 3px;
+      height: 10px;
+      background: var(--pink-mid);
+      z-index: -1;
+      border-radius: 999px;
+      transform: rotate(1deg);
+    }
+
+    .paper-band {
+      background-image: radial-gradient(rgba(232, 62, 140, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .creative-hero-bg {
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 20%, var(--pink-soft) 0%, transparent 40%),
+        radial-gradient(circle at 88% 18%, var(--yellow-soft) 0%, transparent 38%),
+        radial-gradient(rgba(43, 20, 32, 0.055) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 24px 24px;
+    }
+
+    .polaroid-card {
+      position: relative;
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 12px 12px 18px;
+      box-shadow: 0 10px 24px rgba(43, 20, 32, 0.09);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
+      cursor: pointer;
+    }
+    .polaroid-card:hover {
+      transform: rotate(0deg) translateY(-8px) scale(1.03) !important;
+      box-shadow: 0 18px 34px rgba(232, 62, 140, 0.22), 4px 4px 0 var(--yellow);
+      z-index: 10;
+    }
+    .tape-strip {
+      position: absolute;
+      top: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-3deg);
+      width: 68px;
+      height: 22px;
+      background: rgba(255, 212, 59, 0.82);
+      border: 1px solid rgba(217, 155, 0, 0.35);
+      border-radius: 3px;
+      box-shadow: 0 2px 6px rgba(43, 20, 32, 0.08);
+      pointer-events: none;
+    }
+    .tape-pink {
+      background: rgba(255, 168, 206, 0.82);
+      border-color: rgba(232, 62, 140, 0.32);
+      transform: translateX(-50%) rotate(2.5deg);
+    }
+
+    .library-prose p { margin: 0 0 16px; line-height: 1.75; color: var(--ink); }
+    .library-prose h3 { margin: 24px 0 8px; font-size: 1.25rem; font-weight: 800; color: var(--ink); }
+    .library-prose blockquote {
+      margin: 16px 0;
+      padding: 12px 16px;
+      border-left: 4px solid var(--pink);
+      background: var(--pink-soft);
+      border-radius: 0 12px 12px 0;
+      font-style: italic;
+      color: var(--ink);
+    }
+    .library-prose ul { margin: 8px 0 16px 20px; list-style: disc; color: var(--ink); }
+    .library-prose li { margin-bottom: 6px; line-height: 1.6; }
+
+    @keyframes eqBar { 0%, 100% { height: 5px; } 50% { height: 18px; } }
+    .eq-bar { width: 3.5px; border-radius: 999px; background: var(--pink); height: 6px; }
+    .playing .eq-bar:nth-child(1) { animation: eqBar 0.7s ease-in-out infinite 0s; }
+    .playing .eq-bar:nth-child(2) { animation: eqBar 0.55s ease-in-out infinite 0.15s; background: var(--yellow-deep); }
+    .playing .eq-bar:nth-child(3) { animation: eqBar 0.8s ease-in-out infinite 0.3s; }
+    .playing .eq-bar:nth-child(4) { animation: eqBar 0.6s ease-in-out infinite 0.1s; background: var(--yellow-deep); }
+
+    .wavy-top { position: relative; line-height: 0; z-index: 3; margin-bottom: -2px; }
+
+    @media (pointer: fine) {
+      #cursor-halo {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 2px solid var(--pink);
+        background: radial-gradient(circle, rgba(255, 212, 59, 0.25), rgba(232, 62, 140, 0.08));
+        pointer-events: none;
+        z-index: 95;
+        transform: translate(-50%, -50%);
+        transition: border-color 0.2s ease, background 0.2s ease, opacity 0.2s ease;
+        mix-blend-mode: multiply;
+      }
+      #cursor-halo.hover {
+        border-color: var(--yellow);
+        background: radial-gradient(circle, rgba(232, 62, 140, 0.22), rgba(255, 212, 59, 0.14));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .fairy-bulb-group.is-lit .fairy-halo-outer { animation: none; opacity: 0.68; }
+      .polaroid-card, .btn-pink-solid, .btn-white-outline, .btn-tactile { transition: none; }
+      .polaroid-card:hover { transform: none !important; }
+      .playing .eq-bar { animation: none; }
+    }
+  </style>
 </head>
-
 <body>
+  <div id="scroll-top-bar" aria-hidden="true"></div>
+  <div id="cursor-halo" class="hidden md:block" aria-hidden="true"></div>
 
-  <!-- Custom Cursor -->
-  <div class="cursor" id="cursor"></div>
-  <div class="cursor-trail" id="cursorTrail"></div>
+  <!-- Floating Translucent Pill Navbar -->
+  <header id="hdr" class="floating-nav px-3 sm:px-5 py-2.5">
+    <div class="flex items-center justify-between gap-2">
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-9 h-9 rounded-full bg-[var(--yellow)] border-2 border-[var(--ink)] flex items-center justify-center font-black text-sm text-[var(--ink)] shadow-[2px_2px_0_var(--pink)] group-hover:rotate-6 transition-transform">
+          SM
+        </div>
+        <span class="font-black tracking-tight text-base sm:text-lg text-[var(--ink)] whitespace-nowrap">
+          SRISHTI <span class="hero-last text-[var(--pink)] font-normal">Mishra.</span>
+        </span>
+      </a>
 
-  <!-- Scroll Progress Indicator -->
-  <div class="scroll-progress-container">
-    <div class="scroll-progress-bar" id="scrollProgress"></div>
-  </div>
+      <nav class="hidden lg:flex items-center gap-1 xl:gap-2" aria-label="Primary navigation">
+        <a href="index.html#about" class="px-3 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase text-[var(--ink)] hover:bg-[var(--pink-soft)] hover:text-[var(--pink)] transition-colors whitespace-nowrap">About</a>
+        <a href="index.html#projects" class="px-3 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase text-[var(--ink)] hover:bg-[var(--pink-soft)] hover:text-[var(--pink)] transition-colors whitespace-nowrap">Projects</a>
+        <a href="index.html#experience" class="px-3 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase text-[var(--ink)] hover:bg-[var(--pink-soft)] hover:text-[var(--pink)] transition-colors whitespace-nowrap">Journey</a>
+        <a href="index.html#skills" class="px-3 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase text-[var(--ink)] hover:bg-[var(--pink-soft)] hover:text-[var(--pink)] transition-colors whitespace-nowrap">Skills</a>
+        <a href="creative.html#creative" class="px-3 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase bg-[var(--pink-soft)] text-[var(--pink)] whitespace-nowrap">Creative</a>
+        <a href="creative.html#library" class="px-3 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase text-[var(--ink)] hover:bg-[var(--yellow-soft)] hover:text-[var(--ink)] transition-colors whitespace-nowrap">Library</a>
+        <a href="index.html#vision" class="px-3 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase text-[var(--ink)] hover:bg-[var(--pink-soft)] hover:text-[var(--pink)] transition-colors whitespace-nowrap">Vision</a>
+        <a href="index.html#contact" class="px-3 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase text-[var(--ink)] hover:bg-[var(--pink-soft)] hover:text-[var(--pink)] transition-colors whitespace-nowrap">Contact</a>
+      </nav>
 
-  <!-- Grain & Lofi Overlays -->
-  <div class="grain-overlay"></div>
-  <div class="vignette"></div>
-  <div class="scanlines"></div>
-  <canvas class="rain-canvas" id="rainCanvas"></canvas>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="music-toggle-nav" type="button" class="btn-tactile px-3.5 sm:px-4 py-1.5 text-[11px] sm:text-xs tracking-wider uppercase flex items-center gap-2 whitespace-nowrap">
+          <span id="nav-music-dot" class="inline-block w-2 h-2 rounded-full bg-[var(--pink)]"></span>
+          <span class="hidden sm:inline">MUSIC PLAYER</span>
+          <span class="sm:hidden">MUSIC</span>
+        </button>
 
-  <!-- Navigation -->
-  <nav class="nav" id="nav">
-    <div class="nav-container">
-      <div class="nav-logo">
-        Srishti <span class="nav-logo-bold">Mishra</span><span class="logo-dot">.</span>
-      </div>
-      <div class="nav-links">
-        <a href="index.html#about" class="nav-link">About</a>
-        <a href="index.html#projects" class="nav-link">Projects</a>
-        <a href="index.html#experience" class="nav-link">Experience</a>
-        <a href="index.html#skills" class="nav-link">Skills</a>
-        <a href="creative.html" class="nav-link active">Creative</a>
-        <a href="index.html#vision" class="nav-link">Vision</a>
-        <a href="index.html#contact" class="nav-link nav-link--cta">Contact</a>
-      </div>
-      <div class="nav-music">
-        <button class="music-toggle" id="musicToggle" title="Toggle ambient sound">
-          <span class="music-icon"><i class="bi bi-music-note-beamed" style="margin-right: 4px;"></i></span>
-          <span class="music-label">music player</span>
-          <div class="visualizer" id="visualizer">
-            <span class="v-bar bar-1"></span>
-            <span class="v-bar bar-2"></span>
-            <span class="v-bar bar-3"></span>
-            <span class="v-bar bar-4"></span>
-          </div>
+        <button id="mobile-menu-btn" type="button" aria-label="Open menu" class="lg:hidden w-9 h-9 rounded-full bg-[var(--surface)] border-2 border-[var(--ink)] flex items-center justify-center text-[var(--ink)] font-black hover:bg-[var(--pink-soft)] transition-colors">
+          <i data-lucide="menu" class="w-4 h-4"></i>
         </button>
       </div>
-      <!-- Mobile Hamburger Menu -->
-      <button class="nav-hamburger" id="navHamburger" aria-label="Toggle navigation menu" aria-expanded="false">
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-        <span class="hamburger-line"></span>
-      </button>
     </div>
-  </nav>
 
-  <!-- Mobile Navigation Overlay -->
-  <div class="nav-mobile-overlay" id="navMobileOverlay" aria-hidden="true">
-    <div class="nav-mobile-content">
-      <button class="nav-mobile-close" id="navMobileClose" aria-label="Close navigation menu">
-        <i class="bi bi-x"></i>
-      </button>
-      <ul class="nav-mobile-links">
-        <li><a href="index.html#about" class="nav-mobile-link">About</a></li>
-        <li><a href="index.html#projects" class="nav-mobile-link">Projects</a></li>
-        <li><a href="index.html#experience" class="nav-mobile-link">Experience</a></li>
-        <li><a href="index.html#skills" class="nav-mobile-link">Skills</a></li>
-        <li><a href="creative.html" class="nav-mobile-link active">Creative</a></li>
-        <li><a href="index.html#vision" class="nav-mobile-link">Vision</a></li>
-        <li><a href="index.html#contact" class="nav-mobile-link nav-mobile-link--cta">Contact</a></li>
-      </ul>
+    <div id="mobile-menu" class="hidden lg:hidden mt-3 pt-3 pb-1 border-t border-[var(--border-ink)]">
+      <div class="flex flex-wrap gap-2 justify-center">
+        <a href="index.html" class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-[var(--surface)] border border-[var(--ink)] text-[var(--ink)]">Home</a>
+        <a href="index.html#projects" class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-[var(--yellow-soft)] text-[var(--ink)]">Projects</a>
+        <a href="#creative" class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-[var(--pink-soft)] text-[var(--pink-deep)]">Creative</a>
+        <a href="#library" class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-[var(--yellow-soft)] text-[var(--ink)]">Library</a>
+        <a href="index.html#contact" class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-[var(--pink-soft)] text-[var(--ink)]">Contact</a>
+      </div>
     </div>
-  </div>
 
-  <!-- Creative Corner Section -->
-  <section class="section creative-section" id="creative" style="padding-top: 8rem; min-height: 90vh;">
-    <div class="section-inner">
-      <div class="section-label">05 — Creative Corner</div>
-      <h2 class="section-heading text-scroll-anim ts-variant-3">
-        Experiments &amp; Aesthetics
-      </h2>
-      <div class="art-wall-container" id="artWallContainer">
-        <div class="art-wall" id="artSlider">
+    <div id="fairy-lights-wrap" aria-hidden="true">
+      <svg id="fairy-svg" class="w-full h-full block overflow-visible" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+  </header>
 
-          <!-- Artwork 1 -->
-          <div class="polaroid-card pc-1">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448140274.png" alt="Flute with Mandala" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">Flute with Mandala</p>
+  <main>
+    <!-- Compact Creative Page Header -->
+    <section class="creative-hero-bg pt-32 sm:pt-36 pb-12 px-4 sm:px-6 border-b-2 border-[var(--border-ink)]">
+      <div class="max-w-6xl mx-auto text-center">
+        <a href="index.html" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--surface)] border-2 border-[var(--ink)] text-xs font-extrabold uppercase tracking-wider text-[var(--ink)] shadow-[3px_3px_0_var(--yellow)] hover:-translate-y-0.5 transition-all mb-6">
+          ← Back to Portfolio
+        </a>
+        <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-[var(--ink)] leading-tight mb-4">
+          Creative <span class="hero-last text-[var(--pink)] underline-yellow">&amp; Library.</span>
+        </h1>
+        <p class="max-w-2xl mx-auto text-base sm:text-lg text-[var(--ink-soft)] font-medium leading-relaxed mb-6">
+          My sketchbook wall of 16 original artworks alongside a quiet shelf for writing blogs, notes, and thoughts about anything.
+        </p>
+        <div class="flex flex-wrap justify-center gap-3">
+          <a href="#creative" class="btn-pink-solid px-6 py-2.5 text-xs sm:text-sm uppercase tracking-wider inline-flex items-center gap-2">
+            <i data-lucide="palette" class="w-4 h-4"></i> Art Gallery (16)
+          </a>
+          <a href="#library" class="btn-white-outline px-6 py-2.5 text-xs sm:text-sm uppercase tracking-wider inline-flex items-center gap-2">
+            <i data-lucide="book-open" class="w-4 h-4"></i> Open Library
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 01 — CREATIVE CORNER -->
+    <section id="creative" class="py-20 sm:py-24 px-4 sm:px-6 paper-band">
+      <div class="max-w-6xl mx-auto">
+        <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+          <div>
+            <span class="inline-block px-3 py-1 rounded-full bg-[var(--yellow)] border-2 border-[var(--ink)] text-[11px] font-black tracking-widest uppercase mb-3">01 — CREATIVE CORNER</span>
+            <h2 class="text-4xl sm:text-5xl font-black tracking-tight text-[var(--ink)]">
+              Experiments <span class="hero-last text-[var(--pink)] underline-pink">&amp; Aesthetics</span>
+            </h2>
+            <p class="text-sm sm:text-base text-[var(--ink-soft)] mt-2 font-medium">A scrapbook wall of 16 sketches, mandalas, thoughts &amp; art pieces — click any Polaroid to inspect.</p>
           </div>
-          <!-- Artwork 2 -->
-          <div class="polaroid-card pc-2">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448217961.png" alt="Random Thoughts" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">Random Thoughts</p>
+
+          <button id="toggle-creative-btn" type="button" class="btn-white-outline px-5 py-2.5 text-xs uppercase tracking-wider shrink-0">
+            SHOW FEWER ↑
+          </button>
+        </header>
+
+        <div id="creative-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 pt-2"></div>
+      </div>
+    </section>
+
+    <!-- 02 — LIBRARY (PERSONAL BLOG & NOTES) -->
+    <section id="library" class="py-20 sm:py-24 px-4 sm:px-6 bg-[var(--bg-tint)] border-y-2 border-[var(--ink)]">
+      <div class="max-w-6xl mx-auto">
+        <header class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+          <div class="max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-[var(--yellow)] border-2 border-[var(--ink)] text-[11px] font-black tracking-widest uppercase mb-3">02 — LIBRARY</span>
+            <h2 class="text-4xl sm:text-5xl font-black tracking-tight text-[var(--ink)] leading-tight mb-2">
+              Thoughts, notes &amp; <span class="hero-last text-[var(--pink)] underline-yellow">stories.</span>
+            </h2>
+            <p class="text-base text-[var(--ink-soft)] font-medium">
+              A quiet shelf to write about AI, art, books, late-night ideas, or anything on my mind. Saved automatically in your browser.
+            </p>
           </div>
-          <!-- Artwork 3 -->
-          <div class="polaroid-card pc-3">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448366112.png" alt="Capturing Moments" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">Capturing Moments</p>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="library-new-btn" type="button" class="btn-pink-solid px-5 py-3 text-xs sm:text-sm tracking-wide inline-flex items-center gap-2">
+              <i data-lucide="pen-line" class="w-4 h-4"></i> WRITE POST
+            </button>
+            <button id="library-export-btn" type="button" title="Export blogs as JSON" class="btn-white-outline px-4 py-3 text-xs tracking-wide inline-flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> EXPORT
+            </button>
+            <label for="library-import-input" title="Import blogs from JSON" class="btn-white-outline px-4 py-3 text-xs tracking-wide inline-flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> IMPORT
+              <input id="library-import-input" type="file" accept="application/json,.json" class="sr-only" />
+            </label>
           </div>
-          <!-- Artwork 4 -->
-          <div class="polaroid-card pc-4">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448386801.png" alt="Cherry Cherry Lady" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">Cherry Cherry Lady</p>
+        </header>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+          <div id="library-filters" class="flex flex-wrap gap-2" role="tablist" aria-label="Filter library posts">
+            <button type="button" data-cat="ALL" class="library-cat-pill px-4 py-2 rounded-full border-2 border-[var(--ink)] bg-[var(--ink)] text-[var(--yellow)] text-xs font-extrabold uppercase tracking-wider cursor-pointer">All</button>
+            <button type="button" data-cat="Tech & AI" class="library-cat-pill px-4 py-2 rounded-full border-2 border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] text-xs font-extrabold uppercase tracking-wider cursor-pointer hover:bg-[var(--yellow-soft)]">Tech &amp; AI</button>
+            <button type="button" data-cat="Life" class="library-cat-pill px-4 py-2 rounded-full border-2 border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] text-xs font-extrabold uppercase tracking-wider cursor-pointer hover:bg-[var(--yellow-soft)]">Life</button>
+            <button type="button" data-cat="Art & Books" class="library-cat-pill px-4 py-2 rounded-full border-2 border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] text-xs font-extrabold uppercase tracking-wider cursor-pointer hover:bg-[var(--yellow-soft)]">Art &amp; Books</button>
+            <button type="button" data-cat="Random" class="library-cat-pill px-4 py-2 rounded-full border-2 border-[var(--ink)] bg-[var(--surface)] text-[var(--ink)] text-xs font-extrabold uppercase tracking-wider cursor-pointer hover:bg-[var(--yellow-soft)]">Random</button>
           </div>
-          <!-- Artwork 5 -->
-          <div class="polaroid-card pc-5">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448497928.png" alt="Petals of joy" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">Petals of joy</p>
-          </div>
-          <!-- Artwork 6 -->
-          <div class="polaroid-card pc-1">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448532515.png" alt="Eyes & Ink" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">Eyes & Ink</p>
-          </div>
-          <!-- Artwork 7 -->
-          <div class="polaroid-card pc-2">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448556843.png" alt="Colourful Chess" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">Colourful Chess</p>
-          </div>
-          <!-- Artwork 8 -->
-          <div class="polaroid-card pc-3">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448583814.png" alt="Just a sketch" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">Just a sketch</p>
-          </div>
-          <!-- Artwork 9 -->
-          <div class="polaroid-card pc-4">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448615894.png" alt="Flowers & Butterfly" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">Flowers & Butterfly</p>
-          </div>
-          <!-- Artwork 10 -->
-          <div class="polaroid-card pc-5">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448632865.png" alt="Oil Pastel Art" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">Oil Pastel Art</p>
-          </div>
-          <!-- Artwork 11 -->
-          <div class="polaroid-card pc-1">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448653396.png" alt="Pal Pal Pal Har Pal !!!" class="polaroid-img"
-                loading="lazy">
-            </div>
-            <p class="polaroid-label">Pal Pal Pal Har Pal !!!</p>
-          </div>
-          <!-- Artwork 12 -->
-          <div class="polaroid-card pc-2">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448689803.png" alt="Arrows & Art" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">Arrows & Art</p>
-          </div>
-          <!-- Artwork 13 -->
-          <div class="polaroid-card pc-3">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448719679.png" alt="Just Me" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">Just Me</p>
-          </div>
-          <!-- Artwork 14 -->
-          <div class="polaroid-card pc-4">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448753463.png" alt="A Colourful Fly" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">A Colourful Fly</p>
-          </div>
-          <!-- Artwork 15 -->
-          <div class="polaroid-card pc-5">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448775013.png" alt="Time & Art" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">Time & Art</p>
-          </div>
-          <!-- Artwork 16 -->
-          <div class="polaroid-card pc-1">
-            <div class="polaroid-img-wrap">
-              <img src="uploads/art-1779448811710.png" alt="A Whole New World" class="polaroid-img" loading="lazy">
-            </div>
-            <p class="polaroid-label">A Whole New World</p>
+
+          <div class="relative w-full sm:w-64">
+            <label for="library-search" class="sr-only">Search blog posts</label>
+            <i data-lucide="search" class="w-4 h-4 text-[var(--ink-soft)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input id="library-search" type="search" placeholder="Search posts..." class="w-full pl-9 pr-4 py-2 rounded-full bg-[var(--surface)] border-2 border-[var(--ink)] text-sm font-medium text-[var(--ink)] placeholder:text-[var(--ink-soft)]/70 focus:outline-none focus:ring-2 focus:ring-[var(--pink)]" />
           </div>
         </div>
-        <div class="art-wall-fade"></div>
-      </div>
 
-      <div class="view-more-container">
-        <button id="viewMoreArtBtn" class="btn-view-more">
-          <span class="btn-text">View More</span>
-          <i class="bi bi-chevron-down btn-icon"></i>
-        </button>
+        <div id="library-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="footer-left">
-        <span class="footer-name">srishti <span class="nav-logo-bold">mishra</span><span class="logo-dot">.</span></span>
-        <span class="footer-copy"
-          style="font-family: var(--font-mono); font-style: italic; font-size: 11px; opacity: 0.85;">lovingly crafted
-          with code, math &amp; neural network training loops.</span>
-      </div>
-      <div class="footer-right">
-        <span class="footer-note">continuous training, model optimization &amp; predictive insights.</span>
-        <span class="footer-time" id="footerTime"></span>
+  <!-- Wavy Organic Footer with Peeking Mascot -->
+  <div class="relative pt-24">
+    <div class="relative z-10 flex justify-center -mb-6 px-4 pointer-events-none">
+      <div class="w-44 sm:w-52">
+        <img src="assets/srishti-waving.png" alt="Waving cartoon illustration of Srishti peeking over footer" class="w-full h-auto block rounded-t-3xl" style="mix-blend-mode: multiply;" />
       </div>
     </div>
-  </footer>
 
-  <!-- Theme Toggle -->
-  <button class="theme-toggle" id="themeToggle" aria-label="Switch to light mode" aria-pressed="false">
-    <span class="theme-toggle-icon"><i class="bi bi-brightness-high"></i></span>
-    <span class="theme-toggle-text">Light</span>
-  </button>
-
-  <!-- Back to Top -->
-  <button class="back-to-top" id="backToTop" title="Back to Top"><i class="bi bi-chevron-up"></i></button>
-
-  <!-- AI Agent: Aanya -->
-  <button class="agent-toggle" id="agentToggle" title="Enable Aanya Gesture Agent"><i class="bi bi-stars"
-      style="margin-right: 6px;"></i> Aanya</button>
-
-  <div class="agent-ui hidden" id="agentUi">
-    <div class="agent-header">
-      <span>Aanya — AI Assistant</span>
-      <button id="agentClose"><i class="bi bi-x"></i></button>
+    <div class="wavy-top">
+      <svg viewBox="0 0 1440 90" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-14 sm:h-20 block" preserveAspectRatio="none">
+        <path d="M0 40 C240 100, 480 -10, 720 45 C960 100, 1200 5, 1440 42 L1440 90 L0 90 Z" fill="#2B1420" />
+      </svg>
     </div>
-    <video class="agent-video" id="agentVideo" autoPlay playsInline muted></video>
-    <div class="agent-status" id="agentStatus">Awaiting AI...</div>
-    <div class="agent-instructions">
-      <small><strong>Gestures:</strong></small>
-      <ul>
-        <li>✌️ Select / Click</li>
-        <li>👍 Scroll Up</li>
-        <li>👎 Scroll Down</li>
-        <li>👌 Play Music</li>
-        <li>🤘 Stop Music</li>
-        <li>👋 Wave to Close</li>
-      </ul>
+
+    <footer class="bg-[var(--footer-bg)] text-white px-4 sm:px-6 pt-8 pb-12">
+      <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-start md:items-end justify-between gap-8 pb-8 border-b border-white/15">
+        <div>
+          <div class="text-4xl sm:text-5xl font-black tracking-tight mb-4">
+            SRISHTI <span class="hero-last text-[var(--yellow)] font-normal">Mishra.</span>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <a href="index.html" class="px-3.5 py-1.5 rounded-full border border-white/25 text-xs font-bold hover:bg-[var(--pink)] hover:border-[var(--pink)] transition-colors">Home</a>
+            <a href="index.html#projects" class="px-3.5 py-1.5 rounded-full border border-white/25 text-xs font-bold hover:bg-[var(--pink)] hover:border-[var(--pink)] transition-colors">Projects</a>
+            <a href="#creative" class="px-3.5 py-1.5 rounded-full border border-white/25 text-xs font-bold hover:bg-[var(--pink)] hover:border-[var(--pink)] transition-colors">Creative Corner</a>
+            <a href="#library" class="px-3.5 py-1.5 rounded-full border border-white/25 text-xs font-bold hover:bg-[var(--pink)] hover:border-[var(--pink)] transition-colors">Library</a>
+            <a href="index.html#contact" class="px-3.5 py-1.5 rounded-full border border-white/25 text-xs font-bold hover:bg-[var(--pink)] hover:border-[var(--pink)] transition-colors">Contact</a>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="px-4 py-2 rounded-full bg-white/10 border border-white/20 font-mono text-xs font-bold text-[var(--yellow)]">
+            <span id="live-clock">00:00:00</span> LOCAL TIME
+          </div>
+          <span class="text-xs text-white/60">University of Lucknow • B.Tech CSE(AI)</span>
+        </div>
+      </div>
+      <div class="max-w-6xl mx-auto pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/60">
+        <span>SRISHTI MISHRA. — AI/ML Engineer &amp; Creative Coder</span>
+        <span class="inline-flex items-center gap-1">Built with pink, white, yellow &amp; curiosity <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[var(--yellow)]"></i></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Music Player Modal -->
+  <div id="music-modal" class="hidden fixed top-20 right-4 sm:right-6 z-[95] w-[min(320px,calc(100vw-32px))] bg-[var(--surface)] border-2 border-[var(--ink)] rounded-3xl p-5 shadow-[6px_6px_0_var(--yellow)]">
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2">
+        <div id="eq-wrap" class="flex items-end gap-1 h-5">
+          <div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div><div class="eq-bar"></div>
+        </div>
+        <span class="text-xs font-black uppercase tracking-widest text-[var(--pink)]">MUSIC PLAYER</span>
+      </div>
+      <button id="music-close-btn" type="button" aria-label="Close music player" class="w-7 h-7 rounded-full bg-[var(--pink-soft)] border border-[var(--ink)] text-xs font-black hover:bg-[var(--yellow)]"><i data-lucide="x" class="w-3.5 h-3.5 mx-auto"></i></button>
+    </div>
+    <div class="p-3.5 rounded-2xl bg-[var(--bg-butter)] border border-[var(--ink)]/20 mb-4">
+      <div class="font-black text-sm text-[var(--ink)]">Neural Loop Ambient</div>
+      <div class="text-xs text-[var(--ink-soft)]">Synthesized lo-fi chordscape</div>
+    </div>
+    <div class="flex items-center gap-3">
+      <button id="music-play-btn" type="button" class="flex-1 btn-pink-solid py-2.5 text-xs uppercase tracking-wider">
+        <span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> PLAY MUSIC</span>
+      </button>
+      <button id="music-stop-btn" type="button" class="btn-white-outline px-4 py-2.5 text-xs uppercase tracking-wider">
+        <span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="square" class="w-3.5 h-3.5 fill-current"></i> STOP</span>
+      </button>
     </div>
   </div>
 
-  <audio id="ambientAudio" loop>
-    <source src="bg-music.mp3" type="audio/mpeg" />
-  </audio>
+  <!-- Creative Lightbox Modal -->
+  <div id="creative-modal" role="dialog" aria-modal="true" aria-labelledby="creative-modal-title" class="hidden fixed inset-0 z-[100] bg-[var(--ink)]/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[var(--surface)] border-2 border-[var(--ink)] rounded-[28px] max-w-2xl w-full p-5 shadow-[8px_8px_0_var(--yellow)] relative">
+      <button id="creative-modal-close" type="button" aria-label="Close artwork preview" class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[var(--pink-soft)] border-2 border-[var(--ink)] font-black text-sm hover:bg-[var(--yellow)] cursor-pointer"><i data-lucide="x" class="w-3.5 h-3.5 mx-auto"></i></button>
+      <div id="creative-modal-art" class="rounded-2xl overflow-hidden border-2 border-[var(--ink)] bg-[var(--bg-butter)] mb-4"></div>
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-widest text-[var(--pink)]">Creative Corner</span>
+          <h3 id="creative-modal-title" class="text-2xl font-black text-[var(--ink)]"></h3>
+        </div>
+        <span id="creative-modal-num" class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--yellow-soft)] border border-[var(--ink)] shrink-0"></span>
+      </div>
+    </div>
+  </div>
 
-  <!-- GSAP & Lenis -->
-  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="script.js"></script>
+  <!-- Library Blog Reader Modal -->
+  <div id="blog-reader-modal" role="dialog" aria-modal="true" aria-labelledby="blog-reader-title" class="hidden fixed inset-0 z-[105] bg-[var(--ink)]/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <article class="bg-[var(--surface)] border-2 border-[var(--ink)] rounded-[28px] max-w-2xl w-full max-h-[86vh] flex flex-col overflow-hidden shadow-[8px_8px_0_var(--yellow)] relative">
+      <header class="px-6 py-5 border-b border-[var(--border-ink)] bg-[var(--bg-tint)] flex items-start justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="blog-reader-cat" class="px-2.5 py-0.5 rounded-full bg-[var(--pink)] text-white text-[10px] font-black uppercase tracking-wider"></span>
+            <time id="blog-reader-date" class="font-mono text-[11px] font-semibold text-[var(--ink-soft)]"></time>
+            <span id="blog-reader-readtime" class="font-mono text-[11px] font-semibold text-[var(--ink-soft)]"></span>
+          </div>
+          <h3 id="blog-reader-title" class="text-2xl sm:text-3xl font-black text-[var(--ink)] leading-tight break-words"></h3>
+        </div>
+        <button id="blog-reader-close" type="button" aria-label="Close post" class="w-9 h-9 rounded-full bg-[var(--surface)] border-2 border-[var(--ink)] font-black text-sm hover:bg-[var(--yellow)] shrink-0 cursor-pointer"><i data-lucide="x" class="w-4 h-4 mx-auto"></i></button>
+      </header>
+      <div class="p-6 overflow-y-auto flex-1">
+        <div id="blog-reader-body" class="library-prose text-base"></div>
+        <div id="blog-reader-tags" class="flex flex-wrap gap-2 mt-6 pt-4 border-t border-[var(--border-ink)]"></div>
+      </div>
+      <footer class="px-6 py-4 border-t border-[var(--border-ink)] bg-[var(--bg-base)] flex items-center justify-between gap-3">
+        <button id="blog-reader-delete" type="button" class="px-4 py-2 rounded-full border-2 border-[var(--ink)] bg-[var(--surface)] text-xs font-extrabold uppercase tracking-wider text-[var(--pink-deep)] hover:bg-[var(--pink-soft)] cursor-pointer inline-flex items-center gap-1.5"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete</button>
+        <button id="blog-reader-edit" type="button" class="btn-pink-solid px-5 py-2 text-xs uppercase tracking-wider inline-flex items-center gap-1.5"><i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit Post</button>
+      </footer>
+    </article>
+  </div>
+
+  <!-- Library Write / Edit Blog Modal -->
+  <div id="blog-editor-modal" role="dialog" aria-modal="true" aria-labelledby="blog-editor-heading" class="hidden fixed inset-0 z-[106] bg-[var(--ink)]/65 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="blog-editor-form" class="bg-[var(--surface)] border-2 border-[var(--ink)] rounded-[28px] max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-[8px_8px_0_var(--pink-mid)]">
+      <header class="px-6 py-4 border-b border-[var(--border-ink)] bg-[var(--yellow-soft)] flex items-center justify-between gap-4">
+        <h3 id="blog-editor-heading" class="text-xl font-black text-[var(--ink)]">Write a New Post</h3>
+        <button id="blog-editor-close" type="button" aria-label="Close editor" class="w-9 h-9 rounded-full bg-[var(--surface)] border-2 border-[var(--ink)] font-black text-sm hover:bg-[var(--pink-soft)] cursor-pointer"><i data-lucide="x" class="w-4 h-4 mx-auto"></i></button>
+      </header>
+      <div class="p-6 space-y-4 overflow-y-auto flex-1">
+        <div>
+          <label for="blog-input-title" class="block text-xs font-extrabold uppercase tracking-wider text-[var(--ink)] mb-1">Title</label>
+          <input id="blog-input-title" type="text" required maxlength="120" placeholder="Give your thought a title..." class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-base)] border-2 border-[var(--ink)] text-sm font-semibold text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--pink)]" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="blog-input-cat" class="block text-xs font-extrabold uppercase tracking-wider text-[var(--ink)] mb-1">Category</label>
+            <select id="blog-input-cat" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-base)] border-2 border-[var(--ink)] text-sm font-semibold text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--pink)]">
+              <option value="Tech & AI">Tech &amp; AI</option>
+              <option value="Life">Life</option>
+              <option value="Art & Books">Art &amp; Books</option>
+              <option value="Random">Random</option>
+            </select>
+          </div>
+          <div>
+            <label for="blog-input-tags" class="block text-xs font-extrabold uppercase tracking-wider text-[var(--ink)] mb-1">Tags <span class="font-normal text-[var(--ink-soft)]">(comma separated)</span></label>
+            <input id="blog-input-tags" type="text" placeholder="e.g. ml, reflection, books" class="w-full px-4 py-2.5 rounded-2xl bg-[var(--bg-base)] border-2 border-[var(--ink)] text-sm font-medium text-[var(--ink)] focus:outline-none focus:ring-2 focus:ring-[var(--pink)]" />
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="blog-input-body" class="block text-xs font-extrabold uppercase tracking-wider text-[var(--ink)]">Write Your Post</label>
+            <span class="text-[11px] font-mono text-[var(--ink-soft)]">Supports # Heading, &gt; Quote, - List</span>
+          </div>
+          <textarea id="blog-input-body" required rows="9" placeholder="Write about anything on your mind..." class="w-full px-4 py-3 rounded-2xl bg-[var(--bg-base)] border-2 border-[var(--ink)] text-sm font-medium leading-relaxed text-[var(--ink)] resize-y focus:outline-none focus:ring-2 focus:ring-[var(--pink)]"></textarea>
+        </div>
+      </div>
+      <footer class="px-6 py-4 border-t border-[var(--border-ink)] bg-[var(--bg-base)] flex items-center justify-end gap-3">
+        <button id="blog-editor-cancel" type="button" class="btn-white-outline px-5 py-2 text-xs uppercase tracking-wider">Cancel</button>
+        <button id="blog-editor-save" type="submit" class="btn-pink-solid px-6 py-2 text-xs uppercase tracking-wider">Publish Post</button>
+      </footer>
+    </form>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-[110] px-5 py-2.5 rounded-full bg-[var(--ink)] text-[var(--yellow)] border-2 border-[var(--yellow)] text-xs font-extrabold tracking-wide shadow-lg"></div>
+
+  <script>
+    const CREATIVE_ITEMS = [
+      { title: "FLUTE WITH MANDALA", src: "uploads/art-1779448140274.png" },
+      { title: "RANDOM THOUGHTS", src: "uploads/art-1779448217961.png" },
+      { title: "CAPTURING MOMENTS", src: "uploads/art-1779448366112.png" },
+      { title: "CHERRY CHERRY LADY", src: "uploads/art-1779448386801.png" },
+      { title: "PETALS OF JOY", src: "uploads/art-1779448497928.png" },
+      { title: "EYES & INK", src: "uploads/art-1779448532515.png" },
+      { title: "COLOURFUL CHESS", src: "uploads/art-1779448556843.png" },
+      { title: "JUST A SKETCH", src: "uploads/art-1779448583814.png" },
+      { title: "FLOWERS & BUTTERFLY", src: "uploads/art-1779448615894.png" },
+      { title: "OIL PASTEL ART", src: "uploads/art-1779448632865.png" },
+      { title: "PAL PAL PAL HAR PAL !!!", src: "uploads/art-1779448653396.png" },
+      { title: "ARROWS & ART", src: "uploads/art-1779448689803.png" },
+      { title: "JUST ME", src: "uploads/art-1779448719679.png" },
+      { title: "A COLOURFUL FLY", src: "uploads/art-1779448753463.png" },
+      { title: "TIME & ART", src: "uploads/art-1779448775013.png" },
+      { title: "A WHOLE NEW WORLD", src: "uploads/art-1779448811710.png" }
+    ];
+
+    function getCreativeArtSVG(idx) {
+      const palettes = [['#FFE4EE', '#FFD43B', '#E83E8C'], ['#FFF5C2', '#FF9BC4', '#2B1420']];
+      const [bg, c1, c2] = palettes[idx % palettes.length];
+      return `<svg viewBox="0 0 240 150" class="w-full h-full block"><rect width="240" height="150" fill="${bg}"/><circle cx="120" cy="75" r="34" fill="${c1}" stroke="${c2}" stroke-width="3"/></svg>`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+
+    let showAllCreative = true;
+    function renderCreative() {
+      const grid = document.getElementById("creative-grid");
+      const items = showAllCreative ? CREATIVE_ITEMS : CREATIVE_ITEMS.slice(0, 8);
+      const tilts = [-2.2, 1.8, -1.2, 2.4, 1.6, -2.0, 1.4, -1.5];
+      grid.innerHTML = items.map((item, i) => `
+        <button type="button" data-cidx="${i}" class="polaroid-card text-left w-full" style="transform: rotate(${tilts[i % tilts.length]}deg);">
+          <div class="tape-strip ${i % 2 === 1 ? 'tape-pink' : ''}"></div>
+          <div class="aspect-[4/3] rounded-xl overflow-hidden border border-[#2B1420]/20 bg-[#FFF8D6] mb-3">
+            <img src="${item.src}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"
+              class="w-full h-full object-cover object-center block"
+              onerror="this.parentElement.innerHTML = getCreativeArtSVG(${i})" />
+          </div>
+          <div class="flex items-center justify-between gap-2 px-1">
+            <span class="font-extrabold text-xs sm:text-sm text-[#2B1420] tracking-tight">${escapeHtml(item.title)}</span>
+            <span class="font-mono text-[10px] font-bold text-[#E83E8C]">#${String(i + 1).padStart(2, '0')}</span>
+          </div>
+        </button>
+      `).join("");
+
+      document.getElementById("toggle-creative-btn").textContent = showAllCreative ? "SHOW FEWER ↑" : "SHOW ALL 16 PIECES ↓";
+      grid.querySelectorAll(".polaroid-card").forEach(card => {
+        card.addEventListener("click", () => openCreativeModal(Number(card.dataset.cidx)));
+      });
+    }
+
+    function openCreativeModal(idx) {
+      const item = CREATIVE_ITEMS[idx];
+      if (!item) return;
+      document.getElementById("creative-modal-art").innerHTML = `
+        <img src="${item.src}" alt="${escapeHtml(item.title)}"
+          class="w-full max-h-[68vh] object-contain bg-[#FFF8D6] block"
+          onerror="this.parentElement.innerHTML = getCreativeArtSVG(${idx})" />`;
+      document.getElementById("creative-modal-title").textContent = item.title;
+      document.getElementById("creative-modal-num").textContent = `${String(idx + 1).padStart(2, '0')} / 16`;
+      document.getElementById("creative-modal").classList.remove("hidden");
+    }
+
+    // Web Audio lo-fi player
+    let audioCtx = null, musicInterval = null, isPlaying = false;
+    function playChordStep(step) {
+      if (!audioCtx) return;
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88],
+        [220.00, 261.63, 329.63, 392.00],
+        [174.61, 220.00, 261.63, 329.63],
+        [196.00, 246.94, 293.66, 349.23]
+      ];
+      const now = audioCtx.currentTime;
+      chords[step % chords.length].forEach(f => {
+        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(f, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.025, now + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 2.1);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 2.2);
+      });
+    }
+    function startMusic() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        if (isPlaying) return;
+        isPlaying = true;
+        let step = 0; playChordStep(step++);
+        musicInterval = setInterval(() => playChordStep(step++), 2200);
+        document.getElementById("eq-wrap").classList.add("playing");
+        document.getElementById("nav-music-dot").className = "inline-block w-2 h-2 rounded-full bg-[#22C55E] animate-ping";
+        document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="music" class="w-3.5 h-3.5"></i> PLAYING...</span>';
+        if (window.lucide) lucide.createIcons();
+      } catch (e) { showToast("Audio unavailable in this browser."); }
+    }
+    function stopMusic() {
+      isPlaying = false;
+      if (musicInterval) clearInterval(musicInterval);
+      musicInterval = null;
+      document.getElementById("eq-wrap").classList.remove("playing");
+      document.getElementById("nav-music-dot").className = "inline-block w-2 h-2 rounded-full bg-[var(--pink)]";
+      document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> PLAY MUSIC</span>';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("live-clock").textContent =
+        `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+    }
+
+    function buildFairyLights() {
+      const wrap = document.getElementById("fairy-lights-wrap");
+      const svg = document.getElementById("fairy-svg");
+      if (!wrap || !svg) return;
+      const w = Math.max(220, Math.round(wrap.getBoundingClientRect().width || Math.min(1100, window.innerWidth - 84)));
+      const h = 48;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+      svg.setAttribute("width", w);
+      svg.setAttribute("height", h);
+      const loops = w < 460 ? 4 : w < 820 ? 6 : 8;
+      const seg = w / loops;
+      let dMain = "M 0 1";
+      for (let i = 0; i < loops; i++) {
+        const x0 = i * seg;
+        dMain += ` Q ${(x0 + seg * 0.5).toFixed(1)} ${w < 460 ? 15 : 20} ${(x0 + seg).toFixed(1)} 1`;
+      }
+      svg.innerHTML = `
+        <defs>
+          <radialGradient id="glow-yellow"><stop offset="0%" stop-color="#FFB800" stop-opacity="0.95"/><stop offset="48%" stop-color="#FFD43B" stop-opacity="0.52"/><stop offset="100%" stop-color="#FFD43B" stop-opacity="0"/></radialGradient>
+          <radialGradient id="glow-pink"><stop offset="0%" stop-color="#FF2D85" stop-opacity="0.9"/><stop offset="48%" stop-color="#FF78B2" stop-opacity="0.48"/><stop offset="100%" stop-color="#FF78B2" stop-opacity="0"/></radialGradient>
+          <radialGradient id="glow-warm"><stop offset="0%" stop-color="#FFAA1D" stop-opacity="0.88"/><stop offset="50%" stop-color="#FFE680" stop-opacity="0.5"/><stop offset="100%" stop-color="#FFE680" stop-opacity="0"/></radialGradient>
+        </defs>
+        <path id="fairy-wire" d="${dMain}" fill="none" stroke="#2B1420" stroke-width="1.6" stroke-opacity="0.72" stroke-linecap="round"/>
+        <g id="fairy-bulbs-layer"></g>`;
+      const wire = document.getElementById("fairy-wire");
+      const layer = document.getElementById("fairy-bulbs-layer");
+      const totalLen = wire.getTotalLength();
+      const bulbCount = loops * 2;
+      const palette = [
+        { fill: "#FFD43B", grad: "url(#glow-yellow)" },
+        { fill: "#FF4D94", grad: "url(#glow-pink)" },
+        { fill: "#FFF3B0", grad: "url(#glow-warm)" }
+      ];
+      let html = "";
+      for (let i = 0; i < bulbCount; i++) {
+        const pt = wire.getPointAtLength(((i + 0.5) / bulbCount) * totalLen);
+        const col = palette[i % palette.length];
+        const drop = i % 2 === 0 ? 4 : 7;
+        const kind = i % 3;
+        let shape = "", glowCy = drop + 8;
+        if (kind === 0) {
+          shape = `<circle class="fairy-bulb" cx="0" cy="${drop + 7.5}" r="5.2" fill="${col.fill}" stroke="#2B1420" stroke-width="1.2"/><circle class="fairy-spec" cx="-1.6" cy="${drop + 5.6}" r="1.4" fill="#FFFFFF"/>`;
+          glowCy = drop + 7.5;
+        } else if (kind === 1) {
+          shape = `<path class="fairy-bulb" transform="translate(0, ${drop + 8.5}) scale(0.56)" d="M0,-12 L3.2,-3.8 L12,-3.5 L4.9,2.1 L7.4,10.8 L0,5.6 L-7.4,10.8 L-4.9,2.1 L-12,-3.5 L-3.2,-3.8 Z" fill="${col.fill}" stroke="#2B1420" stroke-width="1.8" stroke-linejoin="round"/><circle class="fairy-spec" cx="-1.1" cy="${drop + 6.8}" r="1.1" fill="#FFFFFF"/>`;
+          glowCy = drop + 8.5;
+        } else {
+          shape = `<path class="fairy-bulb" transform="translate(0, ${drop + 2}) scale(0.46)" d="M0,0 C-11,8 -11,22 0,27 C11,22 11,8 0,0 Z" fill="${col.fill}" stroke="#2B1420" stroke-width="2.2"/><circle class="fairy-spec" cx="-1.4" cy="${drop + 7.2}" r="1.2" fill="#FFFFFF"/>`;
+          glowCy = drop + 8.2;
+        }
+        html += `<g class="fairy-bulb-group" transform="translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})"><circle class="fairy-halo-outer" cx="0" cy="${glowCy}" r="17" fill="${col.grad}" style="animation-delay:${(i * 0.16).toFixed(2)}s;"/><circle class="fairy-halo-inner" cx="0" cy="${glowCy}" r="9.5" fill="${col.grad}"/><line x1="0" y1="0" x2="0" y2="${drop}" stroke="#2B1420" stroke-width="1.2" stroke-opacity="0.8"/><rect x="-2.6" y="${drop - 1.5}" width="5.2" height="3.8" rx="1" fill="#2B1420"/>${shape}</g>`;
+      }
+      layer.innerHTML = html;
+    }
+
+    function updateFairyLights(pct) {
+      const groups = Array.from(document.querySelectorAll(".fairy-bulb-group"));
+      const litCount = Math.min(groups.length, Math.max(1, Math.floor((Math.max(0, Math.min(100, pct)) / 100) * groups.length) + 1));
+      groups.forEach((g, i) => g.classList.toggle("is-lit", i < litCount));
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      try { sessionStorage.setItem("srishti_intro_seen", "1"); } catch (e) {}
+      renderCreative();
+      buildFairyLights();
+      updateFairyLights(0);
+      updateClock();
+      setInterval(updateClock, 1000);
+      if (window.lucide) lucide.createIcons();
+
+      const hdr = document.getElementById("hdr");
+      const topBar = document.getElementById("scroll-top-bar");
+      window.addEventListener("scroll", () => {
+        const st = window.scrollY;
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.min(100, (st / max) * 100);
+        if (topBar) topBar.style.width = `${pct}%`;
+        hdr.classList.toggle("scrolled", st > 30);
+        updateFairyLights(pct);
+      }, { passive: true });
+      window.addEventListener("resize", () => {
+        buildFairyLights();
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        updateFairyLights(Math.min(100, (window.scrollY / max) * 100));
+      });
+
+      // Constant-size cursor halo
+      const halo = document.getElementById("cursor-halo");
+      if (halo && window.matchMedia("(pointer: fine)").matches) {
+        let hx = -100, hy = -100, tx = -100, ty = -100;
+        window.addEventListener("pointermove", e => { tx = e.clientX; ty = e.clientY; }, { passive: true });
+        document.addEventListener("pointerover", e => {
+          halo.classList.toggle("hover", Boolean(e.target.closest("a, button, .polaroid-card, .library-card")));
+        });
+        (function move() {
+          hx += (tx - hx) * 0.2; hy += (ty - hy) * 0.2;
+          halo.style.left = hx + "px"; halo.style.top = hy + "px";
+          requestAnimationFrame(move);
+        })();
+      }
+
+      // Mobile menu & music modal
+      document.getElementById("mobile-menu-btn").addEventListener("click", () => {
+        document.getElementById("mobile-menu").classList.toggle("hidden");
+      });
+      document.querySelectorAll(".mobile-nav-link").forEach(a => {
+        a.addEventListener("click", () => document.getElementById("mobile-menu").classList.add("hidden"));
+      });
+      const musicModal = document.getElementById("music-modal");
+      document.getElementById("music-toggle-nav").addEventListener("click", () => musicModal.classList.toggle("hidden"));
+      document.getElementById("music-close-btn").addEventListener("click", () => musicModal.classList.add("hidden"));
+      document.getElementById("music-play-btn").addEventListener("click", startMusic);
+      document.getElementById("music-stop-btn").addEventListener("click", stopMusic);
+
+      // Creative Corner interactions
+      document.getElementById("toggle-creative-btn").addEventListener("click", () => {
+        showAllCreative = !showAllCreative;
+        renderCreative();
+      });
+      document.getElementById("creative-modal-close").addEventListener("click", () => {
+        document.getElementById("creative-modal").classList.add("hidden");
+      });
+      document.getElementById("creative-modal").addEventListener("click", e => {
+        if (e.target.id === "creative-modal") document.getElementById("creative-modal").classList.add("hidden");
+      });
+
+      // Library (Personal Blog with localStorage persistence)
+      const LIBRARY_KEY = "srishti_library_posts_v1";
+      const DEFAULT_POSTS = [
+        {
+          id: "post-welcome-1",
+          title: "Why I Love Blending AI with Sketchbooks",
+          category: "Tech & AI",
+          tags: ["ai", "creativity", "sketchbook"],
+          date: "2026-12-20",
+          body: "Most people think machine learning and hand-drawn art live on opposite sides of the room, yet they share the same curiosity: noticing patterns and giving them shape.\n\n# What changes when you build visually\nWhen a dataset feels messy, sketching the question first helps far more than jumping straight into a notebook.\n\n> Curiosity turns raw numbers into stories people actually remember.\n\n- Start with a tiny real-world question\n- Clean the data patiently\n- Present results like someone will enjoy reading them"
+        },
+        {
+          id: "post-welcome-2",
+          title: "Notes on Small Projects & Late-Night Curiosity",
+          category: "Life",
+          tags: ["notes", "learning", "reflection"],
+          date: "2026-12-26",
+          body: "Not every project needs to be huge to teach you something meaningful. Sometimes a weekend experiment teaches more than months of over-planning.\n\nThis Library is my corner to write freely about anything — books I finish, movies that linger, weird bugs I solve, or ideas still taking shape.\n\n- Click Write Post above to add your own entry\n- Filter by category or search across titles and tags\n- Use Export anytime to back up your writing as JSON"
+        }
+      ];
+
+      function loadLibraryPosts() {
+        try {
+          const raw = localStorage.getItem(LIBRARY_KEY);
+          if (!raw) return [...DEFAULT_POSTS];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [...DEFAULT_POSTS];
+        } catch (e) { return [...DEFAULT_POSTS]; }
+      }
+      function saveLibraryPosts(posts) {
+        try { localStorage.setItem(LIBRARY_KEY, JSON.stringify(posts)); }
+        catch (e) { showToast("Storage full — export your posts to save them."); }
+      }
+      function formatBlogDate(iso) {
+        if (!iso) return "";
+        const d = new Date(iso + "T00:00:00");
+        return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+      }
+      function estimateReadTime(text) {
+        const words = String(text || "").trim().split(/\s+/).filter(Boolean).length;
+        return Math.max(1, Math.round(words / 180)) + " min read";
+      }
+      function makeExcerpt(body) {
+        return String(body || "").split(/\n+/).map(l => l.replace(/^(#+\s*|>\s*|-\s*)/, "").trim()).filter(Boolean).join(" ").slice(0, 140);
+      }
+      function renderBlogProse(body) {
+        const lines = String(body || "").replace(/\r\n/g, "\n").split("\n");
+        const out = []; let inList = false;
+        const closeList = () => { if (inList) { out.push("</ul>"); inList = false; } };
+        for (const rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) { closeList(); continue; }
+          if (line.startsWith("# ")) { closeList(); out.push(`<h3>${escapeHtml(line.slice(2))}</h3>`); }
+          else if (line.startsWith("## ")) { closeList(); out.push(`<h3>${escapeHtml(line.slice(3))}</h3>`); }
+          else if (line.startsWith("> ")) { closeList(); out.push(`<blockquote>${escapeHtml(line.slice(2))}</blockquote>`); }
+          else if (line.startsWith("- ") || line.startsWith("* ")) { if (!inList) { out.push("<ul>"); inList = true; } out.push(`<li>${escapeHtml(line.slice(2))}</li>`); }
+          else { closeList(); out.push(`<p>${escapeHtml(line)}</p>`); }
+        }
+        closeList();
+        return out.join("");
+      }
+      function catBadgeClass(cat) {
+        if (cat === "Tech & AI") return "bg-[var(--pink)] text-white";
+        if (cat === "Life") return "bg-[var(--yellow)] text-[var(--ink)]";
+        if (cat === "Art & Books") return "bg-[var(--ink)] text-[var(--yellow)]";
+        return "bg-[var(--pink-soft)] text-[var(--pink-deep)]";
+      }
+
+      let libraryPosts = loadLibraryPosts();
+      let activeLibraryCat = "ALL", libraryQuery = "", readingPostId = null, editingPostId = null;
+
+      const libraryGrid = document.getElementById("library-grid");
+      const readerModal = document.getElementById("blog-reader-modal");
+      const editorModal = document.getElementById("blog-editor-modal");
+      const editorForm = document.getElementById("blog-editor-form");
+      const inputTitle = document.getElementById("blog-input-title");
+      const inputCat = document.getElementById("blog-input-cat");
+      const inputTags = document.getElementById("blog-input-tags");
+      const inputBody = document.getElementById("blog-input-body");
+
+      function renderLibrary() {
+        const q = libraryQuery.trim().toLowerCase();
+        const filtered = libraryPosts.filter(p => {
+          if (activeLibraryCat !== "ALL" && p.category !== activeLibraryCat) return false;
+          if (!q) return true;
+          return [p.title, p.category, p.body, ...(p.tags || [])].join(" ").toLowerCase().includes(q);
+        });
+        if (filtered.length === 0) {
+          libraryGrid.innerHTML = `<div class="col-span-full rounded-[24px] bg-[var(--surface)] border-2 border-dashed border-[var(--ink)]/30 p-10 text-center"><p class="text-lg font-black text-[var(--ink)] mb-1">No posts here yet</p><p class="text-sm text-[var(--ink-soft)] mb-4">Write your first note or try clearing your search filter.</p><button type="button" id="library-empty-write" class="btn-pink-solid px-5 py-2.5 text-xs uppercase tracking-wider">Write a Post</button></div>`;
+          const eb = document.getElementById("library-empty-write");
+          if (eb) eb.addEventListener("click", () => openBlogEditor(null));
+          return;
+        }
+        libraryGrid.innerHTML = filtered.map(post => {
+          const excerpt = makeExcerpt(post.body);
+          const tagsHtml = (post.tags || []).slice(0, 3).map(t => `<span class="px-2 py-0.5 rounded-full bg-[var(--bg-base)] border border-[var(--border-ink)] text-[10px] font-bold text-[var(--ink-soft)]">#${escapeHtml(t)}</span>`).join("");
+          return `<article class="library-card flex flex-col justify-between bg-[var(--surface)] border-2 border-[var(--ink)] rounded-[24px] p-6 shadow-[4px_4px_0_var(--yellow)] hover:-translate-y-1 transition-all"><div><div class="flex items-center justify-between gap-2 mb-3"><span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${catBadgeClass(post.category)}">${escapeHtml(post.category)}</span><span class="font-mono text-[10px] font-semibold text-[var(--ink-soft)]">${estimateReadTime(post.body)}</span></div><h3 class="text-xl font-black text-[var(--ink)] leading-snug mb-2 break-words">${escapeHtml(post.title)}</h3><p class="text-sm text-[var(--ink-soft)] leading-relaxed mb-4">${escapeHtml(excerpt)}${String(post.body || "").length > 140 ? "…" : ""}</p></div><div>${tagsHtml ? `<div class="flex flex-wrap gap-1.5 mb-4">${tagsHtml}</div>` : ""}<div class="pt-3 border-t border-[var(--border-ink)] flex items-center justify-between gap-2"><time class="font-mono text-[11px] font-semibold text-[var(--ink-soft)]">${formatBlogDate(post.date)}</time><button type="button" data-read-id="${escapeHtml(post.id)}" class="library-read-btn text-xs font-extrabold uppercase tracking-wider text-[var(--pink)] hover:text-[var(--ink)] cursor-pointer">Read →</button></div></div></article>`;
+        }).join("");
+        libraryGrid.querySelectorAll(".library-read-btn").forEach(btn => {
+          btn.addEventListener("click", () => openBlogReader(btn.dataset.readId));
+        });
+      }
+
+      function openBlogReader(id) {
+        const post = libraryPosts.find(p => p.id === id);
+        if (!post) return;
+        readingPostId = id;
+        const catEl = document.getElementById("blog-reader-cat");
+        catEl.textContent = post.category;
+        catEl.className = `px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${catBadgeClass(post.category)}`;
+        document.getElementById("blog-reader-date").textContent = formatBlogDate(post.date);
+        document.getElementById("blog-reader-readtime").textContent = "• " + estimateReadTime(post.body);
+        document.getElementById("blog-reader-title").textContent = post.title;
+        document.getElementById("blog-reader-body").innerHTML = renderBlogProse(post.body);
+        document.getElementById("blog-reader-tags").innerHTML = (post.tags || []).map(t => `<span class="px-2.5 py-1 rounded-full bg-[var(--pink-soft)] border border-[var(--border-ink)] text-xs font-bold text-[var(--pink-deep)]">#${escapeHtml(t)}</span>`).join("");
+        readerModal.classList.remove("hidden");
+        if (window.lucide) lucide.createIcons();
+      }
+      function closeBlogReader() { readerModal.classList.add("hidden"); readingPostId = null; }
+      function openBlogEditor(post) {
+        editingPostId = post ? post.id : null;
+        document.getElementById("blog-editor-heading").textContent = post ? "Edit Post" : "Write a New Post";
+        document.getElementById("blog-editor-save").textContent = post ? "Save Changes" : "Publish Post";
+        inputTitle.value = post ? post.title : "";
+        inputCat.value = post ? post.category : "Tech & AI";
+        inputTags.value = post ? (post.tags || []).join(", ") : "";
+        inputBody.value = post ? post.body : "";
+        editorModal.classList.remove("hidden");
+        inputTitle.focus();
+      }
+      function closeBlogEditor() { editorModal.classList.add("hidden"); editingPostId = null; }
+
+      document.getElementById("library-new-btn").addEventListener("click", () => openBlogEditor(null));
+      document.getElementById("blog-reader-close").addEventListener("click", closeBlogReader);
+      document.getElementById("blog-editor-close").addEventListener("click", closeBlogEditor);
+      document.getElementById("blog-editor-cancel").addEventListener("click", closeBlogEditor);
+      readerModal.addEventListener("click", e => { if (e.target === readerModal) closeBlogReader(); });
+      editorModal.addEventListener("click", e => { if (e.target === editorModal) closeBlogEditor(); });
+      document.getElementById("blog-reader-edit").addEventListener("click", () => {
+        const post = libraryPosts.find(p => p.id === readingPostId);
+        if (!post) return;
+        closeBlogReader(); openBlogEditor(post);
+      });
+      document.getElementById("blog-reader-delete").addEventListener("click", () => {
+        const post = libraryPosts.find(p => p.id === readingPostId);
+        if (!post || !window.confirm(`Delete "${post.title}"?`)) return;
+        libraryPosts = libraryPosts.filter(p => p.id !== post.id);
+        saveLibraryPosts(libraryPosts); closeBlogReader(); renderLibrary(); showToast("Post deleted.");
+      });
+      editorForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const title = inputTitle.value.trim(), body = inputBody.value.trim();
+        if (!title || !body) return;
+        const category = inputCat.value;
+        const tags = inputTags.value.split(",").map(t => t.trim().replace(/^#/, "")).filter(Boolean).slice(0, 6);
+        const today = new Date().toISOString().slice(0, 10);
+        if (editingPostId) {
+          libraryPosts = libraryPosts.map(p => p.id === editingPostId ? { ...p, title, category, tags, body } : p);
+          showToast("Post updated!");
+        } else {
+          libraryPosts.unshift({ id: "post-" + Date.now(), title, category, tags, date: today, body });
+          showToast("Post published to Library!");
+        }
+        saveLibraryPosts(libraryPosts); closeBlogEditor(); renderLibrary();
+      });
+      document.querySelectorAll(".library-cat-pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          activeLibraryCat = pill.dataset.cat;
+          document.querySelectorAll(".library-cat-pill").forEach(p => {
+            p.classList.remove("bg-[var(--ink)]", "text-[var(--yellow)]");
+            p.classList.add("bg-[var(--surface)]", "text-[var(--ink)]");
+          });
+          pill.classList.add("bg-[var(--ink)]", "text-[var(--yellow)]");
+          pill.classList.remove("bg-[var(--surface)]", "text-[var(--ink)]");
+          renderLibrary();
+        });
+      });
+      document.getElementById("library-search").addEventListener("input", e => { libraryQuery = e.target.value || ""; renderLibrary(); });
+      document.getElementById("library-export-btn").addEventListener("click", () => {
+        const url = URL.createObjectURL(new Blob([JSON.stringify(libraryPosts, null, 2)], { type: "application/json" }));
+        const a = document.createElement("a"); a.href = url; a.download = "srishti-library-blogs.json"; a.click();
+        URL.revokeObjectURL(url); showToast("Library exported as JSON!");
+      });
+      document.getElementById("library-import-input").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(String(reader.result));
+            if (!Array.isArray(imported)) throw new Error("Invalid format");
+            const valid = imported.filter(p => p && typeof p.title === "string" && typeof p.body === "string");
+            if (!valid.length) throw new Error("No valid posts found");
+            const byId = new Map(libraryPosts.map(p => [p.id, p]));
+            valid.forEach(p => {
+              const id = p.id || ("post-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6));
+              byId.set(id, { id, title: p.title, category: p.category || "Random", tags: Array.isArray(p.tags) ? p.tags.map(String) : [], date: p.date || new Date().toISOString().slice(0, 10), body: p.body });
+            });
+            libraryPosts = Array.from(byId.values());
+            saveLibraryPosts(libraryPosts); renderLibrary(); showToast(`Imported ${valid.length} post(s)!`);
+          } catch (err) { showToast("Could not import JSON file."); }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          if (!editorModal.classList.contains("hidden")) closeBlogEditor();
+          else if (!readerModal.classList.contains("hidden")) closeBlogReader();
+          else if (!document.getElementById("creative-modal").classList.contains("hidden")) document.getElementById("creative-modal").classList.add("hidden");
+        }
+      });
+
+      renderLibrary();
+    });
+  </script>
 </body>
-
 </html>

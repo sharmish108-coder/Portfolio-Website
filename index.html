@@ -45,22 +45,6 @@
       --nav-bg: rgba(255, 253, 251, 0.86);
     }
 
-    body[data-mood="sunny"] {
-      --bg-base: #FFFDF3;
-      --bg-tint: #FFF6CC;
-      --bg-butter: #FFEBF2;
-      --nav-bg: rgba(255, 253, 243, 0.88);
-    }
-
-    body[data-mood="berry"] {
-      --bg-base: #FFF4F8;
-      --bg-tint: #FFE2EE;
-      --bg-butter: #FFF4BF;
-      --pink: #D62976;
-      --footer-bg: #3D1228;
-      --nav-bg: rgba(255, 244, 248, 0.88);
-    }
-
     * {
       box-sizing: border-box;
     }
@@ -109,7 +93,11 @@
       align-items: center;
       justify-content: center;
       flex-direction: column;
-      transition: transform 0.78s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.65s ease, visibility 0.78s ease;
+      transition: transform 0.45s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.38s ease, visibility 0.45s ease;
+    }
+
+    html.skip-preloader #preloader {
+      display: none !important;
     }
 
     #preloader.gone {
@@ -792,25 +780,90 @@
       transform: translate(-50%, -50%) scale(1.25);
     }
 
-    /* 3D Perspective Tilt + Glare */
-    .tilt-3d {
-      transform-style: preserve-3d;
-      transition: transform 0.16s ease-out, box-shadow 0.25s ease;
+    /* Simple Profile Card Hover (no cursor glare) */
+    .profile-card-clean {
+      transition: transform 0.24s ease, box-shadow 0.24s ease;
+    }
+    .profile-card-clean:hover {
+      transform: translateY(-4px);
+      box-shadow: 8px 8px 0 var(--pink-mid);
+    }
+    /* Library prose formatting */
+    .library-prose p {
+      margin: 0 0 16px;
+      line-height: 1.75;
+      color: var(--ink);
+    }
+    .library-prose h3 {
+      margin: 24px 0 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .library-prose blockquote {
+      margin: 16px 0;
+      padding: 12px 16px;
+      border-left: 4px solid var(--pink);
+      background: var(--pink-soft);
+      border-radius: 0 12px 12px 0;
+      font-style: italic;
+      color: var(--ink);
+    }
+    .library-prose ul {
+      margin: 8px 0 16px 20px;
+      list-style: disc;
+      color: var(--ink);
+    }
+    .library-prose li {
+      margin-bottom: 6px;
+      line-height: 1.6;
+    }
+    /* Hero Pastel Watercolor Background + Hand-Drawn Scrapbook Doodles */
+    .hero-doodle-bg {
       position: relative;
+      overflow-x: clip;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 18%, var(--pink-soft) 0%, transparent 38%),
+        radial-gradient(circle at 88% 14%, var(--yellow-soft) 0%, transparent 36%),
+        radial-gradient(circle at 76% 68%, var(--pink-soft) 0%, transparent 32%),
+        radial-gradient(rgba(43, 20, 32, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 24px 24px;
     }
-
-    .tilt-glare {
+    .hero-doodle {
       position: absolute;
-      inset: 0;
-      border-radius: inherit;
       pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.25s ease;
-      z-index: 5;
+      user-select: none;
+      opacity: 0.56;
+      z-index: 1;
+      animation: doodleFloat 8s ease-in-out infinite;
     }
-
-    .tilt-3d:hover .tilt-glare {
-      opacity: 1;
+    .hero-doodle--slow {
+      animation: doodleFloat 11s ease-in-out infinite reverse;
+    }
+    .hero-doodle--sway {
+      animation: doodleSway 9.5s ease-in-out infinite;
+    }
+    @keyframes doodleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes doodleSway {
+      0%, 100% { transform: rotate(-2.5deg); }
+      50% { transform: rotate(2.5deg); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .hero-doodle,
+      .hero-doodle--slow,
+      .hero-doodle--sway {
+        animation: none;
+      }
+      .profile-card-clean {
+        transition: none;
+      }
+      .profile-card-clean:hover {
+        transform: none;
+      }
     }
 
     .hero-first {
@@ -1137,9 +1190,19 @@
       }
     }
   </style>
+  <script>
+    (function () {
+      try {
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced || location.hash || sessionStorage.getItem("srishti_intro_seen") === "1") {
+          document.documentElement.classList.add("skip-preloader");
+        }
+      } catch (e) {}
+    })();
+  </script>
 </head>
 
-<body data-mood="blush">
+<body>
   <!-- Ambient Scroll-Linked Neural Canvas (HackNSky-inspired depth without WebGL failure) -->
   <canvas id="neural-canvas" aria-hidden="true"></canvas>
 
@@ -1227,8 +1290,10 @@
           class="px-3 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase text-[#2B1420] hover:bg-[#FFE4EE] hover:text-[#E83E8C] transition-colors whitespace-nowrap">Journey</a>
         <a href="#skills"
           class="px-3 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase text-[#2B1420] hover:bg-[#FFE4EE] hover:text-[#E83E8C] transition-colors whitespace-nowrap">Skills</a>
-        <a href="#creative"
+        <a href="creative.html"
           class="px-3 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase text-[#2B1420] hover:bg-[#FFE4EE] hover:text-[#E83E8C] transition-colors whitespace-nowrap">Creative</a>
+        <a href="creative.html#library"
+          class="px-3 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase text-[#2B1420] hover:bg-[#FFE4EE] hover:text-[#E83E8C] transition-colors whitespace-nowrap">Library</a>
         <a href="#vision"
           class="px-3 py-1.5 rounded-full text-xs font-extrabold tracking-wider uppercase text-[#2B1420] hover:bg-[#FFE4EE] hover:text-[#E83E8C] transition-colors whitespace-nowrap">Vision</a>
         <a href="#contact"
@@ -1262,12 +1327,14 @@
           class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-[#FFE4EE] text-[#2B1420]">Journey</a>
         <a href="#skills"
           class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-[#FFF5C2] text-[#2B1420]">Skills</a>
-        <a href="#creative"
+        <a href="creative.html"
           class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-[#FFE4EE] text-[#2B1420]">Creative</a>
+        <a href="creative.html#library"
+          class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-[#FFF5C2] text-[#2B1420]">Library</a>
         <a href="#vision"
-          class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-[#FFF5C2] text-[#2B1420]">Vision</a>
+          class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-[#FFE4EE] text-[#2B1420]">Vision</a>
         <a href="#contact"
-          class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-[#FFE4EE] text-[#2B1420]">Contact</a>
+          class="mobile-nav-link px-3 py-1.5 rounded-full text-xs font-bold uppercase bg-[#FFF5C2] text-[#2B1420]">Contact</a>
       </div>
     </div>
 
@@ -1309,12 +1376,6 @@
       </svg>
       <span class="relative text-xs font-black text-[#2B1420]">↑</span>
     </button>
-    <button id="mood-btn" type="button"
-      class="px-3 py-2 rounded-full bg-white/95 border-2 border-[#2B1420] text-[11px] font-extrabold uppercase tracking-wider text-[#2B1420] shadow-[3px_3px_0_#FFD43B] hover:-translate-y-0.5 transition-all"
-      title="Switch color mood">
-      <span class="inline-flex items-center gap-1"><i data-lucide="palette" class="w-3.5 h-3.5 text-[#E83E8C]"></i>
-        <span id="mood-label">BLUSH</span></span>
-    </button>
     <button id="aanya-btn" type="button"
       class="px-3.5 py-2 rounded-full bg-[#E83E8C] text-white border-2 border-[#2B1420] text-[11px] font-extrabold uppercase tracking-wider shadow-[3px_3px_0_#2B1420] hover:-translate-y-0.5 transition-all flex items-center gap-1.5">
       <span class="w-2 h-2 rounded-full bg-[#FFD43B] animate-pulse"></span>
@@ -1326,8 +1387,155 @@
   <!-- HERO SECTION -->
   <!-- ========================================================= -->
   <section id="top" data-chapter="01 / 07" data-name="Hero"
-    class="pt-32 sm:pt-36 pb-8 px-4 sm:px-6 min-h-screen flex flex-col justify-between">
-    <div class="max-w-6xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-8">
+    class="hero-doodle-bg pt-32 sm:pt-36 pb-8 px-4 sm:px-6 min-h-screen flex flex-col justify-between">
+    <!-- Elegant Fine-Line Editorial Study Doodles (translucent ink + soft watercolor wash) -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+      <!-- Top-left: Fine-line linen book stack with silk ribbon -->
+      <svg class="hero-doodle hero-doodle--sway hidden sm:block" style="top: 112px; left: 2.6%;" width="112" height="92" viewBox="0 0 112 92" fill="none">
+        <!-- Offset watercolor washes -->
+        <rect x="18" y="56" width="76" height="16" rx="5" fill="#FFD43B" fill-opacity="0.28"/>
+        <rect x="26" y="39" width="66" height="15" rx="5" fill="#FF8AB8" fill-opacity="0.26"/>
+        <rect x="30" y="22" width="54" height="14" rx="5" fill="#FFC2D9" fill-opacity="0.22" transform="rotate(-3 57 29)"/>
+        <g stroke="#6E3F55" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Bottom hardcover -->
+          <path d="M16 53 H86 C89 53, 91 55, 91 58 V63 C91 66, 89 68, 86 68 H16 C12 68, 12 53, 16 53 Z"/>
+          <path d="M19 53 C21 57, 21 64, 19 68"/>
+          <path d="M26 59 H82" stroke-opacity="0.45" stroke-width="0.9"/>
+          <path d="M26 62.5 H74" stroke-opacity="0.3" stroke-width="0.9"/>
+          <!-- Silk bookmark ribbon -->
+          <path d="M72 68 V82 L76 78 L80 82 V68" fill="#FF8AB8" fill-opacity="0.32"/>
+          <!-- Middle hardcover -->
+          <path d="M23 37 H83 C86 37, 88 39, 88 42 V47 C88 50, 86 52, 83 52 H23 C19 52, 19 37, 23 37 Z"/>
+          <path d="M26 37 C28 41, 28 48, 26 52"/>
+          <path d="M33 43 H78" stroke-opacity="0.4" stroke-width="0.9"/>
+          <!-- Top slim journal -->
+          <g transform="rotate(-3 56 27)">
+            <path d="M28 21 H78 C81 21, 82 23, 82 26 V31 C82 34, 80 35, 77 35 H28 C25 35, 25 21, 28 21 Z"/>
+            <path d="M32 21 V35"/>
+            <circle cx="57" cy="28" r="2.2" stroke="#E83E8C" stroke-width="1"/>
+            <path d="M64 28 H73" stroke="#E83E8C" stroke-width="0.9" stroke-opacity="0.65"/>
+          </g>
+        </g>
+      </svg>
+
+      <!-- Upper-center: Delicate open journal with graceful lines & star -->
+      <svg class="hero-doodle hero-doodle--slow hidden lg:block" style="top: 102px; left: 43%;" width="132" height="78" viewBox="0 0 132 78" fill="none">
+        <ellipse cx="66" cy="48" rx="48" ry="18" fill="#FFE4EE" fill-opacity="0.3"/>
+        <ellipse cx="86" cy="36" rx="22" ry="14" fill="#FFF5C2" fill-opacity="0.38"/>
+        <g stroke="#6E3F55" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 26 C36 19, 54 21, 66 30 C78 21, 96 19, 112 26 V60 C96 53, 78 55, 66 64 C54 55, 36 53, 20 60 Z"/>
+          <path d="M66 30 V64"/>
+          <path d="M16 30 L20 26 V60 L16 62 Z" stroke-opacity="0.5"/>
+          <path d="M116 30 L112 26 V60 L116 62 Z" stroke-opacity="0.5"/>
+          <!-- Fine ruled lines -->
+          <path d="M28 34 H56 M28 40 H54 M28 46 H50 M28 52 H46" stroke-opacity="0.35" stroke-width="0.9"/>
+          <path d="M76 34 H104 M76 40 H100 M76 46 H102 M76 52 H92" stroke="#E83E8C" stroke-opacity="0.38" stroke-width="0.9"/>
+          <!-- Minimal four-point star floating above spine -->
+          <path d="M66 7 C66.8 13.5, 69 15.5, 75 16.5 C69 17.5, 66.8 19.5, 66 26 C65.2 19.5, 63 17.5, 57 16.5 C63 15.5, 65.2 13.5, 66 7 Z" fill="#FFD43B" fill-opacity="0.38" stroke="#D99B00" stroke-width="1"/>
+        </g>
+      </svg>
+
+      <!-- Mid-left: Elegant fountain pen nib & sweeping ink flourish -->
+      <svg class="hero-doodle hero-doodle--sway hidden xl:block" style="top: 36%; left: 1.8%;" width="88" height="120" viewBox="0 0 88 120" fill="none">
+        <circle cx="44" cy="48" r="22" fill="#FFE4EE" fill-opacity="0.34"/>
+        <circle cx="32" cy="84" r="14" fill="#FFF5C2" fill-opacity="0.34"/>
+        <g stroke="#6E3F55" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Graceful ink flourish curving down -->
+          <path d="M40 70 C28 84, 16 90, 24 102 C30 110, 50 106, 62 94" stroke="#E83E8C" stroke-opacity="0.52" stroke-width="1.15" stroke-dasharray="1 0"/>
+          <circle cx="66" cy="90" r="1.8" fill="#FFD43B" stroke="#D99B00" stroke-width="0.9"/>
+          <circle cx="14" cy="96" r="1.3" fill="#FF8AB8" stroke="none"/>
+          <!-- Fountain pen nib tilted -->
+          <g transform="translate(26, 12) rotate(22 22 30)">
+            <path d="M12 4 H32 V14 H12 Z" fill="#FFF5C2" fill-opacity="0.45"/>
+            <path d="M12 14 C10 26, 6 38, 12 48 L22 64 L32 48 C38 38, 34 26, 32 14 Z" fill="#FFFFFF" fill-opacity="0.55"/>
+            <path d="M22 64 V39"/>
+            <circle cx="22" cy="36" r="3" fill="#FFE4EE" fill-opacity="0.8"/>
+            <path d="M15 20 H29" stroke-opacity="0.45" stroke-width="0.9"/>
+          </g>
+        </g>
+      </svg>
+
+      <!-- Top-right: Minimal porcelain teacup & saucer with airy steam ribbons -->
+      <svg class="hero-doodle" style="top: 114px; right: 2.8%;" width="96" height="92" viewBox="0 0 96 92" fill="none">
+        <circle cx="50" cy="54" r="26" fill="#FFF5C2" fill-opacity="0.35"/>
+        <ellipse cx="48" cy="70" rx="34" ry="8" fill="#FFE4EE" fill-opacity="0.35"/>
+        <g stroke="#6E3F55" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Delicate rising steam curves -->
+          <path d="M36 30 C32 23, 40 19, 36 12" stroke="#E83E8C" stroke-opacity="0.45" stroke-width="1.05"/>
+          <path d="M48 28 C44 20, 52 16, 48 8" stroke="#D99B00" stroke-opacity="0.5" stroke-width="1.05"/>
+          <path d="M60 30 C56 23, 64 19, 60 12" stroke="#E83E8C" stroke-opacity="0.45" stroke-width="1.05"/>
+          <!-- Handle -->
+          <path d="M68 42 C79 42, 79 58, 66 59"/>
+          <!-- Teacup silhouette -->
+          <path d="M26 38 H70 C70 57, 61 68, 48 68 C35 68, 26 57, 26 38 Z" fill="#FFFFFF" fill-opacity="0.45"/>
+          <ellipse cx="48" cy="38" rx="22" ry="4.2"/>
+          <!-- Tiny botanical line motif on cup -->
+          <path d="M48 56 C44 52, 44 48, 48 46 C52 48, 52 52, 48 56 Z" stroke="#E83E8C" stroke-opacity="0.55" stroke-width="1"/>
+          <path d="M40 54 C42 52, 44 52, 46 53" stroke="#E83E8C" stroke-opacity="0.4" stroke-width="0.9"/>
+          <path d="M56 54 C54 52, 52 52, 50 53" stroke="#E83E8C" stroke-opacity="0.4" stroke-width="0.9"/>
+          <!-- Saucer -->
+          <path d="M18 68 C26 76, 70 76, 78 68"/>
+          <ellipse cx="48" cy="69" rx="24" ry="3.2" stroke-opacity="0.35"/>
+        </g>
+      </svg>
+
+      <!-- Mid-right: Refined set-square ruler & delicate geometry arc -->
+      <svg class="hero-doodle hero-doodle--slow hidden lg:block" style="top: 43%; right: 1.8%;" width="94" height="98" viewBox="0 0 94 98" fill="none">
+        <circle cx="56" cy="40" r="24" fill="#FFE4EE" fill-opacity="0.3"/>
+        <g stroke="#6E3F55" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-10 47 49)">
+          <path d="M18 76 L76 76 L18 18 Z" fill="#FFF5C2" fill-opacity="0.28"/>
+          <path d="M29 65 L52 65 L29 42 Z" fill="#FFFDFB" fill-opacity="0.85"/>
+          <!-- Fine millimeter ticks -->
+          <path d="M26 76 V72 M34 76 V73 M42 76 V71 M50 76 V73 M58 76 V71 M66 76 V73" stroke-opacity="0.55" stroke-width="0.9"/>
+          <!-- Dashed compass arc -->
+          <path d="M40 16 A46 46 0 0 1 82 54" stroke="#E83E8C" stroke-opacity="0.48" stroke-width="1" stroke-dasharray="3 4"/>
+          <circle cx="40" cy="16" r="2.2" fill="#FFD43B" stroke="#D99B00" stroke-width="0.9"/>
+          <circle cx="82" cy="54" r="2.2" fill="#FF8AB8" stroke="#E83E8C" stroke-width="0.9"/>
+        </g>
+      </svg>
+
+      <!-- Bottom-left: Minimalist round wireframe reading glasses -->
+      <svg class="hero-doodle hero-doodle--sway hidden md:block" style="bottom: 344px; left: 3.6%;" width="114" height="62" viewBox="0 0 114 62" fill="none">
+        <circle cx="34" cy="34" r="18" fill="#FFE4EE" fill-opacity="0.32"/>
+        <circle cx="78" cy="34" r="18" fill="#FFF5C2" fill-opacity="0.35"/>
+        <g stroke="#6E3F55" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="32" cy="33" r="15.5"/>
+          <circle cx="76" cy="33" r="15.5"/>
+          <path d="M47.5 31 C51.5 26, 56.5 26, 60.5 31"/>
+          <path d="M16.5 30 L8 22"/>
+          <path d="M91.5 30 L100 22"/>
+          <!-- Subtle glass sheen arcs -->
+          <path d="M23 26 C26 22.5, 31 21.5, 35 23" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.85"/>
+          <path d="M67 26 C70 22.5, 75 21.5, 79 23" stroke="#FFFFFF" stroke-width="1.6" stroke-opacity="0.85"/>
+          <!-- Tiny sparkle accent -->
+          <path d="M98 40 L99.4 44 L103.5 45.4 L99.4 46.8 L98 51 L96.6 46.8 L92.5 45.4 L96.6 44 Z" fill="#FFD43B" fill-opacity="0.45" stroke="#D99B00" stroke-width="0.8"/>
+        </g>
+      </svg>
+
+      <!-- Bottom-right: Delicate feather quill & tiny golden dust -->
+      <svg class="hero-doodle hidden sm:block" style="bottom: 350px; right: 6%;" width="112" height="72" viewBox="0 0 112 72" fill="none">
+        <ellipse cx="56" cy="36" rx="34" ry="14" transform="rotate(-18 56 36)" fill="#FFE4EE" fill-opacity="0.32"/>
+        <g stroke="#6E3F55" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 62 C36 46, 62 28, 92 12"/>
+          <path d="M36 46 C38 28, 56 14, 92 12 C86 30, 68 44, 48 42" fill="#FFF5C2" fill-opacity="0.28"/>
+          <path d="M50 32 L54 22 M62 26 L68 17 M56 38 L66 36" stroke-opacity="0.4" stroke-width="0.85"/>
+          <circle cx="96" cy="24" r="1.8" fill="#FFD43B" stroke="none"/>
+          <circle cx="28" cy="24" r="1.5" fill="#FF8AB8" stroke="none"/>
+          <path d="M84 46 C84.6 49.5, 85.8 50.8, 89.5 51.5 C85.8 52.2, 84.6 53.5, 84 57 C83.4 53.5, 82.2 52.2, 78.5 51.5 C82.2 50.8, 83.4 49.5, 84 46 Z" stroke="#E83E8C" stroke-opacity="0.6" stroke-width="0.9"/>
+        </g>
+      </svg>
+
+      <!-- Mobile: Single minimal fine-line open book emblem -->
+      <svg class="hero-doodle sm:hidden" style="top: 106px; left: 4%;" width="46" height="36" viewBox="0 0 46 36" fill="none">
+        <ellipse cx="23" cy="20" rx="18" ry="11" fill="#FFE4EE" fill-opacity="0.35"/>
+        <g stroke="#6E3F55" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 12 C12 9, 18 10, 23 14 C28 10, 34 9, 40 12 V28 C34 25, 28 26, 23 30 C18 26, 12 25, 6 28 Z"/>
+          <path d="M23 14 V30"/>
+        </g>
+      </svg>
+    </div>
+
+    <div class="max-w-6xl mx-auto w-full relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-8">
       <!-- Left: Intro & CTAs -->
       <div class="lg:col-span-7 text-center lg:text-left">
         <!-- Doodle Crown + Live Badge -->
@@ -1421,106 +1629,61 @@
         </div>
       </div>
 
-      <!-- Right: Redesigned Collector's ID Portfolio Card -->
-      <div class="lg:col-span-5 relative reveal visible" data-parallax="-0.06">
+      <!-- Right: Clean, Minimal Portfolio Profile Card -->
+      <aside class="lg:col-span-5 relative reveal visible" aria-label="Profile summary">
         <div
-          class="tilt-3d relative bg-white border-2 border-[#2B1420] rounded-[34px] shadow-[9px_9px_0_#FFD43B] overflow-hidden">
-          <div class="tilt-glare"></div>
-
-          <!-- Pastel Top Header Ribbon -->
-          <div
-            class="relative px-6 pt-5 pb-16 bg-gradient-to-br from-[#FFE0EC] via-[#FFF6C8] to-[#FFD6E8] border-b-2 border-[#2B1420]">
-            <div class="flex items-center justify-between">
-              <div class="font-black text-xl tracking-tight text-[#2B1420]">
-                Portfolio<span class="hero-last text-[#E83E8C] font-normal text-2xl">.</span>
-              </div>
-              <span
-                class="px-3 py-1 rounded-full bg-white border-2 border-[#2B1420] text-[10px] font-black tracking-widest uppercase shadow-[2px_2px_0_#E83E8C]">ID
-                • PASS</span>
-            </div>
-            <!-- Decorative tilted sticker -->
-            <span
-              class="absolute left-5 bottom-3 px-2.5 py-0.5 rounded-full bg-[#FFD43B] border border-[#2B1420] text-[9px] font-black tracking-wider uppercase -rotate-3">OPEN
-              TO COLLAB</span>
-          </div>
-
-          <!-- Overlapping Soft-Arch / Circular Portrait Frame -->
-          <div class="relative px-6 pb-6">
-            <div class="flex flex-col items-center text-center -mt-14 mb-4">
-              <div
-                class="relative p-1.5 rounded-full bg-white border-2 border-dashed border-[#E83E8C] shadow-[0_10px_24px_rgba(232,62,140,0.2)] mb-3">
-                <div
-                  class="w-36 h-36 sm:w-40 sm:h-40 rounded-full overflow-hidden border-2 border-[#2B1420] bg-[#FFE4EE]">
-                  <img
-                    src="assets/srishti-portrait.jpg"
-                    alt="Portrait photo of Srishti Mishra" class="w-full h-full object-cover object-center block" />
-                </div>
-                <span
-                  class="w-7 h-7 rounded-full bg-[#FFD43B] border-2 border-[#2B1420] flex items-center justify-center absolute bottom-1 right-1 shadow-sm">
-                  <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#2B1420]"></i>
-                </span>
-              </div>
-
-              <h2 class="text-2xl font-black leading-tight text-[#2B1420]">Srishti Mishra</h2>
-              <div class="text-sm font-mono font-semibold text-[#E83E8C] mt-0.5">@YuviGarg</div>
-              <span
-                class="inline-flex items-center gap-1.5 mt-2 px-3.5 py-1 rounded-full bg-[#2B1420] text-[#FFD43B] text-[10px] font-extrabold tracking-widest uppercase">
-                AI / ML ENGINEER
+          class="profile-card-clean bg-[var(--surface)] border-2 border-[var(--ink)] rounded-[28px] shadow-[6px_6px_0_var(--pink-mid)] p-6 sm:p-7">
+          <!-- Header: Avatar + Identity -->
+          <div class="flex items-center gap-4 pb-5 border-b border-[var(--border-ink)]">
+            <img
+              src="assets/srishti-portrait.jpg"
+              alt="Portrait photo of Srishti Mishra"
+              class="w-20 h-20 rounded-2xl object-cover object-center border-2 border-[var(--ink)] bg-[var(--pink-soft)] shrink-0 block" />
+            <div class="min-w-0">
+              <h2 class="text-xl sm:text-2xl font-black leading-tight text-[var(--ink)] truncate">Srishti Mishra</h2>
+              <p class="text-xs font-mono font-semibold text-[var(--pink)] mt-0.5">AI/ML Engineer • @YuviGarg</p>
+              <span class="inline-flex items-center gap-1.5 mt-2 text-[11px] font-bold text-[var(--ink-soft)]">
+                <span class="w-2 h-2 rounded-full bg-[var(--pink)]"></span>
+                Open to collaboration
               </span>
             </div>
+          </div>
 
-            <!-- Inline Stat Pill Bar -->
-            <div
-              class="grid grid-cols-2 rounded-2xl bg-[#FFFDFB] border-2 border-[#2B1420] divide-x-2 divide-[#2B1420]/15 overflow-hidden mb-4 shadow-[3px_3px_0_#FFE4EE]">
-              <div class="py-3 px-2 text-center bg-[#FFF8D6]/65">
-                <div class="text-2xl sm:text-3xl font-black text-[#2B1420] count-up" data-target="60">60</div>
-                <div class="text-[9px] sm:text-[10px] font-extrabold tracking-widest uppercase text-[#633D50]">GITHUB
-                  REPOS</div>
-              </div>
-              <div class="py-3 px-2 text-center bg-[#FFE4EE]/65">
-                <div class="text-2xl sm:text-3xl font-black text-[#E83E8C] count-up" data-target="680">680</div>
-                <div class="text-[9px] sm:text-[10px] font-extrabold tracking-widest uppercase text-[#633D50]">PROBLEMS
-                  SOLVED</div>
-              </div>
+          <!-- Concise Bio -->
+          <p class="text-sm text-[var(--ink-soft)] leading-relaxed font-medium py-5">
+            B.Tech CSE(AI) student at the University of Lucknow — exploring machine learning, creative coding, art, literature, and cinema.
+          </p>
+
+          <!-- Clean Stats Row -->
+          <div class="grid grid-cols-2 gap-3 mb-5">
+            <div class="rounded-2xl bg-[var(--bg-tint)] border border-[var(--border-ink)] px-4 py-3 text-center">
+              <div class="text-2xl font-black text-[var(--ink)] count-up" data-target="60">60</div>
+              <div class="text-[10px] font-bold tracking-wider uppercase text-[var(--ink-soft)] mt-0.5">GitHub Repos</div>
             </div>
-
-            <!-- Soft Inner Bio Card -->
-            <div class="rounded-2xl bg-[#FFFDF5] border border-[#2B1420]/15 p-4 mb-4">
-              <h3 class="font-extrabold text-sm text-[#2B1420] mb-2">B.Tech Student at the University of Lucknow</h3>
-              <ul class="space-y-1.5 text-xs text-[#633D50]">
-                <li class="flex items-start gap-2"><i data-lucide="sparkle"
-                    class="w-3.5 h-3.5 text-[#E83E8C] shrink-0 mt-0.5"></i><span>Passionate about technology,
-                    innovation, and continuous learning.</span></li>
-                <li class="flex items-start gap-2"><i data-lucide="sparkle"
-                    class="w-3.5 h-3.5 text-[#D99B00] shrink-0 mt-0.5"></i><span>Strong interest in problem-solving,
-                    creativity, and personal growth.</span></li>
-                <li class="flex items-start gap-2"><i data-lucide="sparkle"
-                    class="w-3.5 h-3.5 text-[#E83E8C] shrink-0 mt-0.5"></i><span>Enthusiastic about art, literature,
-                    music, and cinema.</span></li>
-                <li class="flex items-start gap-2"><i data-lucide="sparkle"
-                    class="w-3.5 h-3.5 text-[#D99B00] shrink-0 mt-0.5"></i><span>Exploring opportunities to learn,
-                    build, and create meaningful impact.</span></li>
-              </ul>
-            </div>
-
-            <!-- Hashtags -->
-            <div class="flex flex-wrap justify-center gap-1.5">
-              <span
-                class="px-2.5 py-1 rounded-full bg-[#FFE4EE] border border-[#E83E8C]/25 text-[#B82568] text-[11px] font-bold">#PyTorch</span>
-              <span
-                class="px-2.5 py-1 rounded-full bg-[#FFF5C2] border border-[#D99B00]/25 text-[#7A5400] text-[11px] font-bold">#NLP</span>
-              <span
-                class="px-2.5 py-1 rounded-full bg-[#FFE4EE] border border-[#E83E8C]/25 text-[#B82568] text-[11px] font-bold">#ComputerVision</span>
-              <span
-                class="px-2.5 py-1 rounded-full bg-[#FFF5C2] border border-[#D99B00]/25 text-[#7A5400] text-[11px] font-bold">#MLOps</span>
-              <span
-                class="px-2.5 py-1 rounded-full bg-[#FFE4EE] border border-[#E83E8C]/25 text-[#B82568] text-[11px] font-bold">#DSA</span>
-              <span
-                class="px-2.5 py-1 rounded-full bg-[#FFF5C2] border border-[#D99B00]/25 text-[#7A5400] text-[11px] font-bold">#Python</span>
+            <div class="rounded-2xl bg-[var(--yellow-soft)] border border-[var(--border-ink)] px-4 py-3 text-center">
+              <div class="text-2xl font-black text-[var(--pink)] count-up" data-target="680">680</div>
+              <div class="text-[10px] font-bold tracking-wider uppercase text-[var(--ink-soft)] mt-0.5">Problems Solved</div>
             </div>
           </div>
+
+          <!-- Focus Tags -->
+          <div class="flex flex-wrap gap-2 mb-5">
+            <span class="px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border-ink)] text-[11px] font-bold text-[var(--ink)]">PyTorch</span>
+            <span class="px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border-ink)] text-[11px] font-bold text-[var(--ink)]">NLP</span>
+            <span class="px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border-ink)] text-[11px] font-bold text-[var(--ink)]">Computer Vision</span>
+            <span class="px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border-ink)] text-[11px] font-bold text-[var(--ink)]">Python</span>
+          </div>
+
+          <!-- Footer Row -->
+          <div class="pt-4 border-t border-[var(--border-ink)] flex items-center justify-between gap-2 text-xs">
+            <span class="font-semibold text-[var(--ink-soft)] truncate">University of Lucknow</span>
+            <a href="https://github.com/Yuvika108" target="_blank" rel="noopener noreferrer"
+              class="font-extrabold text-[var(--ink)] hover:text-[var(--pink)] transition-colors whitespace-nowrap">
+              GitHub ↗
+            </a>
+          </div>
         </div>
-      </div>
+      </aside>
     </div>
 
     <!-- Bottom Foreground Storybook Scene (DoraDAO-inspired) -->
@@ -1824,37 +1987,7 @@
   </section>
 
   <!-- ========================================================= -->
-  <!-- 05 — CREATIVE CORNER (Scrapbook Polaroid Wall from DoraDAO) -->
-  <!-- ========================================================= -->
-  <section id="creative" data-chapter="06 / 07" data-name="Creative" class="py-20 sm:py-28 px-4 sm:px-6 paper-band">
-    <div class="max-w-6xl mx-auto">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 reveal">
-        <div>
-          <span
-            class="inline-block px-3 py-1 rounded-full bg-[#FFD43B] border-2 border-[#2B1420] text-[11px] font-black tracking-widest uppercase mb-3">05
-            — CREATIVE CORNER</span>
-          <h2 class="text-4xl sm:text-5xl font-black tracking-tight text-[#2B1420]">
-            Experiments <span class="hero-last text-[#E83E8C] underline-yellow">&amp; Aesthetics</span>
-          </h2>
-          <p class="text-sm sm:text-base text-[#633D50] mt-2 font-medium">A scrapbook wall of 16 sketches, mandalas,
-            thoughts &amp; art pieces — click any Polaroid to inspect.</p>
-        </div>
-
-        <button id="toggle-creative-btn" type="button"
-          class="btn-white-outline px-5 py-2.5 text-xs uppercase tracking-wider shrink-0">
-          SHOW ALL 16 PIECES ↓
-        </button>
-      </div>
-
-      <!-- Scrapbook Polaroid Grid -->
-      <div id="creative-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7 pt-2">
-        <!-- Populated by JS with all 16 titled items -->
-      </div>
-    </div>
-  </section>
-
-  <!-- ========================================================= -->
-  <!-- 06 — FUTURE VISION & KINETIC MARQUEE -->
+  <!-- 08 — FUTURE VISION & KINETIC MARQUEE -->
   <!-- ========================================================= -->
   <section id="vision" data-chapter="06 / 07" data-name="Vision" class="py-16 sm:py-24 overflow-hidden">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 text-center mb-12 reveal">
@@ -1886,7 +2019,7 @@
   </section>
 
   <!-- ========================================================= -->
-  <!-- 07 — GET IN TOUCH -->
+  <!-- 09 — GET IN TOUCH -->
   <!-- ========================================================= -->
   <section id="contact" data-chapter="07 / 07" data-name="Contact"
     class="py-20 sm:py-24 px-4 sm:px-6 bg-contact-creative">
@@ -2014,9 +2147,11 @@
                 class="px-3.5 py-1.5 rounded-full border border-white/25 text-xs font-bold hover:bg-[#E83E8C] hover:border-[#E83E8C] transition-colors">Journey</a>
               <a href="#skills"
                 class="px-3.5 py-1.5 rounded-full border border-white/25 text-xs font-bold hover:bg-[#E83E8C] hover:border-[#E83E8C] transition-colors">Skills</a>
-              <a href="#creative"
+              <a href="creative.html"
                 class="px-3.5 py-1.5 rounded-full border border-white/25 text-xs font-bold hover:bg-[#E83E8C] hover:border-[#E83E8C] transition-colors">Creative
                 Corner</a>
+              <a href="creative.html#library"
+                class="px-3.5 py-1.5 rounded-full border border-white/25 text-xs font-bold hover:bg-[#E83E8C] hover:border-[#E83E8C] transition-colors">Library</a>
               <a href="#vision"
                 class="px-3.5 py-1.5 rounded-full border border-white/25 text-xs font-bold hover:bg-[#E83E8C] hover:border-[#E83E8C] transition-colors">Vision</a>
             </div>
@@ -2180,26 +2315,6 @@
             class="gesture-btn text-left px-2.5 py-1.5 rounded-xl bg-[#FFFDFB] border border-[#2B1420]/15 hover:bg-[#FFF5C2] transition-all"
             data-g="close"><span>👋 Wave to Close</span></button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Creative Lightbox Modal -->
-  <div id="creative-modal"
-    class="hidden fixed inset-0 z-[100] bg-[#2B1420]/65 backdrop-blur-sm flex items-center justify-center p-4">
-    <div
-      class="bg-white border-2 border-[#2B1420] rounded-[28px] max-w-md w-full p-5 shadow-[8px_8px_0_#FFD43B] relative">
-      <button id="creative-modal-close" type="button"
-        class="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#FFE4EE] border-2 border-[#2B1420] font-black text-sm hover:bg-[#FFD43B]"><i
-          data-lucide="x" class="w-3.5 h-3.5 mx-auto"></i></button>
-      <div id="creative-modal-art" class="rounded-2xl overflow-hidden border-2 border-[#2B1420] mb-4"></div>
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="text-[10px] font-black uppercase tracking-widest text-[#E83E8C]">Creative Corner</span>
-          <h3 id="creative-modal-title" class="text-2xl font-black text-[#2B1420]"></h3>
-        </div>
-        <span id="creative-modal-num"
-          class="font-mono text-xs font-bold px-2.5 py-1 rounded-full bg-[#FFF5C2] border border-[#2B1420]"></span>
       </div>
     </div>
   </div>
@@ -2376,54 +2491,6 @@
       }
     ];
 
-    const CREATIVE_ITEMS = [
-      "FLUTE WITH MANDALA",
-      "RANDOM THOUGHTS",
-      "CAPTURING MOMENTS",
-      "CHERRY CHERRY LADY",
-      "PETALS OF JOY",
-      "EYES & INK",
-      "COLOURFUL CHESS",
-      "JUST A SKETCH",
-      "FLOWERS & BUTTERFLY",
-      "OIL PASTEL ART",
-      "PAL PAL PAL HAR PAL !!!",
-      "ARROWS & ART",
-      "JUST ME",
-      "A COLOURFUL FLY",
-      "TIME & ART",
-      "A WHOLE NEW WORLD"
-    ];
-
-    // Custom cohesive pink/white/yellow vector zine artwork per creative piece
-    function getCreativeArtSVG(idx) {
-      const palettes = [
-        ['#FFE4EE', '#FFD43B', '#E83E8C'],
-        ['#FFF5C2', '#FF9BC4', '#2B1420'],
-        ['#FFFFFF', '#FFD43B', '#E83E8C'],
-        ['#FFE4EE', '#E83E8C', '#FFD43B'],
-      ];
-      const [bg, c1, c2] = palettes[idx % palettes.length];
-      const motifs = [
-        `<circle cx="120" cy="75" r="42" fill="none" stroke="${c2}" stroke-width="2.5" stroke-dasharray="6 4"/><circle cx="120" cy="75" r="24" fill="${c1}" opacity="0.65"/><line x1="55" y1="108" x2="185" y2="42" stroke="#2B1420" stroke-width="5" stroke-linecap="round"/>`,
-        `<path d="M55 95 Q85 35 120 75 T185 55" fill="none" stroke="${c2}" stroke-width="4" stroke-linecap="round"/><circle cx="72" cy="52" r="14" fill="${c1}"/><circle cx="168" cy="100" r="18" fill="${c1}" opacity="0.7"/>`,
-        `<rect x="64" y="38" width="112" height="74" rx="12" fill="white" stroke="#2B1420" stroke-width="3"/><circle cx="120" cy="75" r="20" fill="${c1}" stroke="#2B1420" stroke-width="2.5"/><circle cx="152" cy="52" r="5" fill="${c2}"/>`,
-        `<circle cx="96" cy="94" r="20" fill="${c2}" stroke="#2B1420" stroke-width="2.5"/><circle cx="144" cy="94" r="20" fill="${c2}" stroke="#2B1420" stroke-width="2.5"/><path d="M96 74 Q120 35 120 26 Q128 45 144 74" fill="none" stroke="#2B1420" stroke-width="3"/>`,
-        `<ellipse cx="120" cy="50" rx="14" ry="26" fill="${c2}" opacity="0.8"/><ellipse cx="120" cy="100" rx="14" ry="26" fill="${c2}" opacity="0.8"/><ellipse cx="94" cy="75" rx="26" ry="14" fill="${c1}" opacity="0.85"/><ellipse cx="146" cy="75" rx="26" ry="14" fill="${c1}" opacity="0.85"/><circle cx="120" cy="75" r="12" fill="#2B1420"/>`,
-        `<path d="M55 75 Q120 25 185 75 Q120 125 55 75 Z" fill="white" stroke="#2B1420" stroke-width="3.5"/><circle cx="120" cy="75" r="21" fill="${c2}"/><circle cx="120" cy="75" r="9" fill="#2B1420"/><circle cx="127" cy="68" r="4" fill="white"/>`,
-        `<rect x="65" y="32" width="27" height="27" fill="#2B1420"/><rect x="92" y="32" width="27" height="27" fill="${c1}"/><rect x="119" y="32" width="27" height="27" fill="${c2}"/><rect x="146" y="32" width="27" height="27" fill="white"/><rect x="65" y="59" width="27" height="27" fill="${c2}"/><rect x="92" y="59" width="27" height="27" fill="white"/><rect x="119" y="59" width="27" height="27" fill="#2B1420"/><rect x="146" y="59" width="27" height="27" fill="${c1}"/><rect x="65" y="86" width="27" height="27" fill="${c1}"/><rect x="92" y="86" width="27" height="27" fill="${c2}"/><rect x="119" y="86" width="27" height="27" fill="white"/><rect x="146" y="86" width="27" height="27" fill="#2B1420"/>`,
-        `<path d="M60 112 C90 25, 135 120, 180 42" fill="none" stroke="#2B1420" stroke-width="3.5" stroke-linecap="round"/><path d="M70 40 L92 60 M155 95 L176 112" stroke="${c2}" stroke-width="4" stroke-linecap="round"/><circle cx="122" cy="70" r="10" fill="${c1}"/>`
-      ];
-      return `
-        <svg viewBox="0 0 240 150" class="w-full h-auto block" xmlns="http://www.w3.org/2000/svg">
-          <rect width="240" height="150" fill="${bg}" />
-          <circle cx="28" cy="24" r="18" fill="${c1}" opacity="0.35"/>
-          <circle cx="216" cy="128" r="24" fill="${c2}" opacity="0.2"/>
-          ${motifs[idx % motifs.length]}
-        </svg>
-      `;
-    }
-
     // =========================================================================
     // 2. RENDER PROJECTS (DoraDAO Folder / Pocket Cards)
     // =========================================================================
@@ -2532,46 +2599,6 @@
       });
     }
 
-    // =========================================================================
-    // 4. RENDER CREATIVE CORNER (16 Tilted Polaroids)
-    // =========================================================================
-    let showAllCreative = false;
-
-    function renderCreative() {
-      const grid = document.getElementById("creative-grid");
-      const items = showAllCreative ? CREATIVE_ITEMS : CREATIVE_ITEMS.slice(0, 8);
-      const tilts = [-2.2, 1.8, -1.2, 2.4, 1.6, -2.0, 1.4, -1.5];
-
-      grid.innerHTML = items.map((title, i) => `
-        <button type="button" data-cidx="${i}" class="polaroid-card text-left w-full" style="transform: rotate(${tilts[i % tilts.length]}deg);">
-          <div class="tape-strip ${i % 2 === 1 ? 'tape-pink' : ''}"></div>
-          <div class="rounded-xl overflow-hidden border border-[#2B1420]/20 mb-3">
-            ${getCreativeArtSVG(i)}
-          </div>
-          <div class="flex items-center justify-between gap-2 px-1">
-            <span class="font-extrabold text-xs sm:text-sm text-[#2B1420] tracking-tight">${title}</span>
-            <span class="font-mono text-[10px] font-bold text-[#E83E8C]">#${String(i + 1).padStart(2, '0')}</span>
-          </div>
-        </button>
-      `).join("");
-
-      const toggleBtn = document.getElementById("toggle-creative-btn");
-      toggleBtn.textContent = showAllCreative ? "SHOW FEWER ↑" : "SHOW ALL 16 PIECES ↓";
-
-      document.querySelectorAll(".polaroid-card").forEach(card => {
-        card.addEventListener("click", () => {
-          const idx = Number(card.dataset.cidx);
-          openCreativeModal(idx);
-        });
-      });
-    }
-
-    function openCreativeModal(idx) {
-      document.getElementById("creative-modal-art").innerHTML = getCreativeArtSVG(idx);
-      document.getElementById("creative-modal-title").textContent = CREATIVE_ITEMS[idx];
-      document.getElementById("creative-modal-num").textContent = `${String(idx + 1).padStart(2, '0')} / 16`;
-      document.getElementById("creative-modal").classList.remove("hidden");
-    }
 
     // =========================================================================
     // 5. AMBIENT SCROLL-REACTIVE NEURAL CANVAS (HackNSky-inspired depth)
@@ -2833,7 +2860,7 @@
         entries.forEach(e => {
           if (e.isIntersecting) e.target.classList.add("visible");
         });
-      }, { threshold: 0.12 });
+      }, { threshold: 0.05 });
       document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
 
       const topBar = document.getElementById("scroll-top-bar");
@@ -2905,7 +2932,6 @@
     window.addEventListener("DOMContentLoaded", () => {
       renderProjects();
       renderJourney();
-      renderCreative();
       if (window.lucide) lucide.createIcons();
 
       // Mathematically build refined scalloped fairy lights draped cleanly below the navbar pill
@@ -3050,14 +3076,24 @@
         });
       }
 
-      // Rich themed preloader sequence (with replay capability)
-      function runPreloader() {
+      // Rich themed preloader sequence (fast first visit, skipped when switching pages, replayable anytime)
+      function runPreloader(force) {
+        const loader = document.getElementById("preloader");
+        if (!loader) { runCountUps(); return; }
+
+        if (force) {
+          document.documentElement.classList.remove("skip-preloader");
+        } else if (document.documentElement.classList.contains("skip-preloader")) {
+          loader.classList.add("gone");
+          runCountUps();
+          return;
+        }
+
         let pct = 0;
         const fill = document.getElementById("loader-fill");
         const node = document.getElementById("loader-node");
         const pctEl = document.getElementById("loader-pct");
         const statusEl = document.getElementById("loader-status");
-        const loader = document.getElementById("preloader");
         const statuses = [
           "initializing neural canvas...",
           "loading PyTorch weights...",
@@ -3083,7 +3119,7 @@
 
         if (window._loaderTimer) clearInterval(window._loaderTimer);
         window._loaderTimer = setInterval(() => {
-          pct = Math.min(100, pct + Math.floor(Math.random() * 3 + 1));
+          pct = Math.min(100, pct + Math.floor(Math.random() * 6 + 6));
           fill.style.width = pct + "%";
           node.style.left = pct + "%";
           pctEl.textContent = pct + "%";
@@ -3092,18 +3128,19 @@
           if (speechEl) speechEl.textContent = greetings[sIdx];
           if (pct >= 100) {
             clearInterval(window._loaderTimer);
+            try { sessionStorage.setItem("srishti_intro_seen", "1"); } catch (e) {}
             setTimeout(() => {
               loader.classList.add("gone");
               runCountUps();
-            }, 900);
+            }, 220);
           }
-        }, 105);
+        }, 42);
       }
-      runPreloader();
+      runPreloader(false);
 
-      // 3D Perspective Pointer Tilt + Glare on Portfolio Card & Project Folders
+      // Subtle hover tilt on project folder cards only (no yellow cursor glare)
       function bindTilt3D() {
-        document.querySelectorAll(".tilt-3d, .pocket-card").forEach(card => {
+        document.querySelectorAll(".pocket-card").forEach(card => {
           if (card.dataset.tiltBound) return;
           card.dataset.tiltBound = "1";
           card.addEventListener("pointermove", (e) => {
@@ -3111,13 +3148,9 @@
             const r = card.getBoundingClientRect();
             const px = (e.clientX - r.left) / r.width;
             const py = (e.clientY - r.top) / r.height;
-            const rx = (0.5 - py) * 10;
-            const ry = (px - 0.5) * 12;
+            const rx = (0.5 - py) * 6;
+            const ry = (px - 0.5) * 8;
             card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
-            const glare = card.querySelector(".tilt-glare");
-            if (glare) {
-              glare.style.background = `radial-gradient(circle at ${px * 100}% ${py * 100}%, rgba(255,212,59,0.28), rgba(232,62,140,0.08) 45%, transparent 72%)`;
-            }
           });
           card.addEventListener("pointerleave", () => {
             card.style.transform = "";
@@ -3201,12 +3234,12 @@
         heroNameEl.addEventListener("click", (e) => spawnSparkles(e.clientX, e.clientY, 14));
       }
       document.addEventListener("click", (e) => {
-        if (e.target.closest("a, button, input, .polaroid-card, .pocket-card, .journey-row, #music-modal, #aanya-drawer, #creative-modal")) return;
+        if (e.target.closest("a, button, input, .pocket-card, .journey-row, #music-modal, #aanya-drawer")) return;
         spawnSparkles(e.clientX, e.clientY, 7);
       });
 
       // Replay loader button & Scroll-to-top ring button
-      document.getElementById("replay-loader-btn").addEventListener("click", runPreloader);
+      document.getElementById("replay-loader-btn").addEventListener("click", () => runPreloader(true));
       document.getElementById("scroll-top-btn").addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -3225,20 +3258,6 @@
         });
       });
 
-      // Creative expand toggle
-      document.getElementById("toggle-creative-btn").addEventListener("click", () => {
-        showAllCreative = !showAllCreative;
-        renderCreative();
-      });
-
-      // Creative modal close
-      document.getElementById("creative-modal-close").addEventListener("click", () => {
-        document.getElementById("creative-modal").classList.add("hidden");
-      });
-      document.getElementById("creative-modal").addEventListener("click", (e) => {
-        if (e.target.id === "creative-modal") e.target.classList.add("hidden");
-      });
-
       // Copy email
       document.getElementById("copy-email-btn").addEventListener("click", () => {
         copyText("mishrasrishti108@gmail.com");
@@ -3255,16 +3274,6 @@
       // HUD Popover
       document.getElementById("hud-btn").addEventListener("click", () => {
         document.getElementById("hud-popover").classList.toggle("hidden");
-      });
-
-      // Mood switcher (strictly within Pink, White, Yellow)
-      const moods = ["blush", "sunny", "berry"];
-      let moodIdx = 0;
-      document.getElementById("mood-btn").addEventListener("click", () => {
-        moodIdx = (moodIdx + 1) % moods.length;
-        document.body.dataset.mood = moods[moodIdx];
-        document.getElementById("mood-label").textContent = moods[moodIdx].toUpperCase();
-        showToast("Theme mood: " + moods[moodIdx].toUpperCase());
       });
 
       // Music Player
@@ -3427,14 +3436,19 @@
 
         const handFresh = (now - lastHandSeenAt) < 550;
 
-        // Smooth velocity-eased scrolling
-        const targetVel = handFresh ? scrollDir * 760 : 0; // px/sec
-        const accel = targetVel !== 0 ? 10 : 12;
+        // Smooth velocity-eased scrolling (temporarily overrides CSS scroll-behavior: smooth for zero lag)
+        const targetVel = handFresh ? scrollDir * 900 : 0; // px/sec
+        const accel = targetVel !== 0 ? 12 : 14;
         scrollVel += (targetVel - scrollVel) * Math.min(1, dt * accel);
-        if (Math.abs(scrollVel) > 6) {
-          window.scrollBy({ top: scrollVel * dt, behavior: "auto" });
+        const root = document.scrollingElement || document.documentElement;
+        if (Math.abs(scrollVel) > 5) {
+          document.documentElement.style.scrollBehavior = "auto";
+          root.scrollTop += scrollVel * dt;
         } else {
           scrollVel = 0;
+          if (document.documentElement.style.scrollBehavior === "auto") {
+            document.documentElement.style.scrollBehavior = "";
+          }
         }
 
         // Adaptive low-pass cursor smoothing (steady when aiming, snappy when moving)
@@ -3496,6 +3510,7 @@
         if (inferRafId) { cancelAnimationFrame(inferRafId); inferRafId = null; }
         if (motionRafId) { cancelAnimationFrame(motionRafId); motionRafId = null; }
         scrollVel = 0;
+        document.documentElement.style.scrollBehavior = "";
         handRawX = handRawY = handSmoothX = handSmoothY = null;
         resetGestureState();
         hideHandDot();
@@ -3731,13 +3746,15 @@
           }
           return "open_palm";
         }
-        // 5. Thumbs Up (👍) / Thumbs Down (👎) — works upright OR sideways
-        if (indexCurled && middleCurled && ringCurled && pinkyCurled) {
+        // 5. Thumbs Up (👍) / Thumbs Down (👎) — works upright OR sideways (angle-tolerant)
+        if (!indexOpen && !middleOpen && !ringOpen && !pinkyOpen) {
           const dy = thumbTip.y - thumbMCP.y;
           const dx = thumbTip.x - thumbMCP.x;
-          if (Math.abs(dy) > Math.abs(dx) * 0.65) {
-            if (dy < -palmSize * 0.24 && thumbTip.y < thumbIP.y && thumbTip.y < indexMCP.y) return "thumbs_up";
-            if (dy > palmSize * 0.24 && thumbTip.y > thumbIP.y) return "thumbs_down";
+          if (Math.abs(dy) > Math.abs(dx) * 0.45) {
+            const thumbUp = dy < -palmSize * 0.18 && thumbTip.y < thumbIP.y && thumbTip.y < indexMCP.y;
+            const thumbDown = dy > palmSize * 0.18 && thumbTip.y > thumbIP.y && thumbTip.y > indexMCP.y;
+            if (thumbUp) return "thumbs_up";
+            if (thumbDown) return "thumbs_down";
           }
         }
         // 6. Pointing (index only) — effortless cursor steering
@@ -3761,8 +3778,11 @@
             best = g;
           }
         }
-        // bye_bye overrides quickly once detected; others need >= 4/6 agreeing frames
+        // bye_bye overrides quickly; scroll triggers respond smoothly at 2+ agreeing frames; others need 4/6
         if (rawGesture === "bye_bye") return "bye_bye";
+        if ((rawGesture === "thumbs_up" || rawGesture === "thumbs_down") && (counts[rawGesture] || 0) >= 2) {
+          return rawGesture;
+        }
         if (bestCount >= 4) return best;
         return stableGesture;
       }
