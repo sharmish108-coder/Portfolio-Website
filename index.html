@@ -4050,7 +4050,7 @@
         voiceRecognition.onresult = (event) => {
           for (let i = event.resultIndex; i < event.results.length; i++) {
             const transcript = event.results[i][0].transcript.toLowerCase().trim();
-            if (transcript.includes("aanya")) {
+            if (transcript.includes("hello aanya")) {
               if (aanyaDrawer.classList.contains("hidden")) {
                 aanyaDrawer.classList.remove("hidden");
                 startMediaPipe();
@@ -4091,7 +4091,7 @@
           voiceToggleBtn.classList.remove("bg-white", "text-[#2B1420]");
           voiceToggleBtn.classList.add("bg-[#22C55E]", "text-white");
           voiceDot.style.background = "#22C55E";
-          voiceText.textContent = "VOICE ON";
+          voiceText.textContent = "VOICE ON (SPACE to toggle)";
           try {
             initVoiceRecognition();
             voiceRecognition.start();
@@ -4102,7 +4102,33 @@
           voiceToggleBtn.classList.remove("bg-[#22C55E]", "text-white");
           voiceToggleBtn.classList.add("bg-white", "text-[#2B1420]");
           voiceDot.style.background = "#633D50";
-          voiceText.textContent = "VOICE OFF";
+          voiceText.textContent = "VOICE OFF (SPACE to toggle)";
+          try { voiceRecognition.stop(); } catch (e) { /* ignore */ }
+        }
+      });
+
+      // Spacebar toggles voice recognition on/off
+      document.addEventListener("keydown", (e) => {
+        if (!SpeechRecognition) return;
+        if (e.code !== "Space") return;
+        e.preventDefault();
+        voiceEnabled = !voiceEnabled;
+        if (voiceEnabled) {
+          voiceToggleBtn.classList.remove("bg-white", "text-[#2B1420]");
+          voiceToggleBtn.classList.add("bg-[#22C55E]", "text-white");
+          voiceDot.style.background = "#22C55E";
+          voiceText.textContent = "VOICE ON (SPACE to toggle)";
+          try {
+            initVoiceRecognition();
+            voiceRecognition.start();
+          } catch (err) {
+            console.warn("Voice start failed:", err);
+          }
+        } else {
+          voiceToggleBtn.classList.remove("bg-[#22C55E]", "text-white");
+          voiceToggleBtn.classList.add("bg-white", "text-[#2B1420]");
+          voiceDot.style.background = "#633D50";
+          voiceText.textContent = "VOICE OFF (SPACE to toggle)";
           try { voiceRecognition.stop(); } catch (e) { /* ignore */ }
         }
       });
