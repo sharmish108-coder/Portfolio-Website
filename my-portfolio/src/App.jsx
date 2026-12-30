@@ -1,9 +1,8 @@
-import { useState, useEffect, useRef, createContext, useContext } from "react";
+import { useState, useEffect, useRef, useContext } from "react";
 import { Routes, Route, Link } from "react-router-dom";
 import './App.css'
 import GestureDetector from "./GestureDetector";
-
-export const PortfolioContext = createContext(null);
+import { PortfolioContext } from "./PortfolioContext";
 
 function TelemetryPanel() {
   const [epoch, setEpoch] = useState(1);
@@ -227,6 +226,12 @@ function TelemetryPanel() {
 function CreativeCorner() {
   const { isMusicPlaying, setIsMusicPlaying } = useContext(PortfolioContext);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [isUploadOpen, setIsUploadOpen] = useState(false);
+  const [uploadPassword, setUploadPassword] = useState("");
+  const [uploadFile, setUploadFile] = useState(null);
+  const [uploadTitle, setUploadTitle] = useState("");
+  const [uploadStatus, setUploadStatus] = useState(""); // 'idle' | 'uploading' | 'success' | 'error'
+  const [uploadError, setUploadError] = useState("");
 
   // Footer active time (IST)
   const [timeStr, setTimeStr] = useState("");
@@ -260,12 +265,47 @@ function CreativeCorner() {
     { id: 16, src: "/uploads/art-1779448811710.png", label: "A Whole New World" }
   ];
 
+  const handleUpload = async (e) => {
+    e.preventDefault();
+    if (!uploadFile || !uploadPassword) {
+      setUploadError("Password and file are required");
+      return;
+    }
+    setUploadStatus("uploading");
+    setUploadError("");
+    const formData = new FormData();
+    formData.append("artwork", uploadFile);
+    formData.append("title", uploadTitle || "Untitled");
+    formData.append("password", uploadPassword);
+    try {
+      const res = await fetch("http://localhost:3001/api/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        setUploadStatus("error");
+        setUploadError(json.error || "Upload failed");
+        return;
+      }
+      setUploadStatus("success");
+      setUploadPassword("");
+      setUploadFile(null);
+      setUploadTitle("");
+      setIsUploadOpen(false);
+    } catch (err) {
+      setUploadStatus("error");
+      setUploadError(err.message || "Upload failed");
+    }
+  };
+
   return (
     <div className="relative min-h-screen bg-[var(--bg)] text-[#9ca3af] font-['Outfit'] overflow-x-hidden pb-12">
       {/* Header Navigation */}
       <header className="fixed top-0 left-0 w-full z-40 bg-[var(--bg)]/70 backdrop-blur-md border-b border-orange-400/10">
         <div className="w-full max-w-[1100px] mx-auto px-2 md:px-3 lg:px-4 py-5 flex justify-between items-center">
           <div className="nav-logo select-none">
+            <span className="font-mono text-[10px] font-bold tracking-widest text-orange-400/90">SM</span>
             srishti <span className="nav-logo-bold">mishra</span><span className="logo-dot">.</span>
           </div>
           <nav className="hidden md:flex gap-8 items-center">
@@ -302,6 +342,15 @@ function CreativeCorner() {
             </button>
 
             <a href="mailto:srishti@email.com" className="px-4 py-2 border border-orange-400/30 rounded-full font-mono text-[10px] tracking-[0.15em] uppercase text-orange-400 hover:bg-orange-400/10 transition-all">contact</a>
+
+            {/* Upload Artwork (Password Protected) */}
+            <button 
+              onClick={() => setIsUploadOpen(true)}
+              className="px-4 py-2 border border-orange-400/30 rounded-full font-mono text-[10px] tracking-[0.15em] uppercase text-orange-400 hover:bg-orange-400/10 transition-all"
+              title="Upload Artwork"
+            >
+              upload
+            </button>
           </nav>
         </div>
       </header>
@@ -351,6 +400,76 @@ function CreativeCorner() {
           <span className="font-mono text-xs text-orange-400/90 font-medium tracking-widest">{timeStr}</span>
         </div>
       </footer>
+
+      {/* Upload Artwork Modal */}
+      {isUploadOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="bg-[#120917] border border-orange-400/30 rounded-2xl p-6 md:p-8 w-full max-w-md shadow-2xl">
+            <div className="flex justify-between items-center mb-4">
+              <h3 className="font-mono text-orange-400 uppercase tracking-widest text-xs font-bold">Upload Artwork</h3>
+              <button 
+                onClick={() => setIsUploadOpen(false)}
+                className="text-gray-400 hover:text-white text-sm"
+              >
+                ✕
+              </button>
+            </div>
+            <p className="font-mono text-[10px] text-gray-500 mb-6">Password protected upload</p>
+            <form onSubmit={handleUpload} className="space-y-3">
+              <div>
+                <label className="block font-mono text-[10px] text-orange-400/70 uppercase mb-1">Upload Password</label>
+                <input
+                  type="password"
+                  value={uploadPassword}
+                  onChange={(e) => setUploadPassword(e.target.value)}
+                  className="w-full bg-white/[0.02] border border-white/[0.08] rounded px-3 py-2 font-mono text-xs text-white placeholder-gray-500 focus:border-orange-400/50 focus:outline-none transition-colors"
+                  placeholder="Enter upload password"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] text-orange-400/70 uppercase mb-1">Image File</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
+                  className="w-full bg-white/[0.02] border border-white/[0.08] rounded px-3 py-2 font-mono text-xs text-gray-400 focus:border-orange-400/50 focus:outline-none transition-colors cursor-pointer"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] text-orange-400/70 uppercase mb-1">Title (optional)</label>
+                <input
+                  type="text"
+                  value={uploadTitle}
+                  onChange={(e) => setUploadTitle(e.target.value)}
+                  className="w-full bg-white/[0.02] border border-white/[0.08] rounded px-3 py-2 font-mono text-xs text-white placeholder-gray-500 focus:border-orange-400/50 focus:outline-none transition-colors"
+                  placeholder="Artwork title"
+                />
+              </div>
+              {uploadError && (
+                <div className="px-3 py-2 bg-red-500/10 border border-red-500/20 rounded text-red-400 font-mono text-[10px]">
+                  {uploadError}
+                </div>
+              )}
+              <button
+                type="submit"
+                disabled={uploadStatus === "uploading"}
+                className={`w-full py-2.5 rounded font-mono text-xs font-bold uppercase tracking-wider transition-all ${
+                  uploadStatus === "uploading"
+                    ? "bg-orange-400/30 text-orange-400/60 cursor-not-allowed"
+                    : "bg-orange-400 text-[#121216] hover:bg-orange-300 hover:shadow-[0_0_20px_rgba(224,122,95,0.4)]"
+                }`}
+              >
+                {uploadStatus === "uploading" ? "Uploading..." : "Upload Artwork"}
+              </button>
+              {uploadStatus === "success" && (
+                <p className="mt-3 px-3 py-2 bg-emerald-500/10 border border-emerald-500/20 rounded text-emerald-400 font-mono text-[10px]">
+                  Uploaded successfully!
+                </p>
+              )}
+            </form>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -387,8 +506,10 @@ function Home() {
     if (!isDeleting && roleText === currentFull) {
       timer = setTimeout(() => setIsDeleting(true), 1500);
     } else if (isDeleting && roleText === "") {
-      setIsDeleting(false);
-      setRoleIndex(prev => (prev + 1) % roles.length);
+      timer = setTimeout(() => {
+        setIsDeleting(false);
+        setRoleIndex(prev => (prev + 1) % roles.length);
+      }, 50);
     }
     
     return () => clearTimeout(timer);
@@ -456,6 +577,7 @@ function Home() {
       <header className="fixed top-0 left-0 w-full z-40 bg-[var(--bg)]/70 backdrop-blur-md border-b border-orange-400/10">
         <div className="w-full max-w-[1100px] mx-auto px-2 md:px-3 lg:px-4 py-5 flex justify-between items-center">
           <div className="nav-logo select-none">
+            <span className="font-mono text-[10px] font-bold tracking-widest text-orange-400/90">SM</span>
             srishti <span className="nav-logo-bold">mishra</span><span className="logo-dot">.</span>
           </div>
           <nav className="hidden md:flex gap-8 items-center">
@@ -499,6 +621,12 @@ function Home() {
 
       {/* Hero Section */}
       <section className="w-full max-w-[1100px] mx-auto px-2 md:px-3 lg:px-4 min-h-screen pt-24 flex items-center relative z-10" id="hero">
+        <div className="flex items-start gap-2 font-mono text-[10px] tracking-[0.15em] uppercase text-orange-400/70 mb-8 md:mb-12">
+          <span>RAW DATA →</span>
+          <span>EPOCHS →</span>
+          <span>TRAINED MODEL</span>
+        </div>
+        <div className="font-mono text-xs text-gray-500 mb-12 md:mb-16">initializing neural canvas... 0%</div>
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-16 items-center w-full py-12">
           
           {/* Left Column: Text & Actions */}
@@ -597,6 +725,18 @@ function Home() {
                   <span className="text-white text-sm font-medium">Neural Nets, Computer Vision, Math &amp; Algorithms</span>
                 </div>
               </div>
+
+              {/* About Stats */}
+              <div className="grid grid-cols-2 gap-4 mt-8 pt-6 border-t border-white/[0.04]">
+                <div className="glass-card p-4 flex flex-col items-center text-center">
+                  <span className="font-['Playfair_Display'] text-2xl font-normal text-white">60</span>
+                  <span className="font-mono text-[9px] tracking-widest text-orange-400/70 uppercase">github repos</span>
+                </div>
+                <div className="glass-card p-4 flex flex-col items-center text-center">
+                  <span className="font-['Playfair_Display'] text-2xl font-normal text-white">680</span>
+                  <span className="font-mono text-[9px] tracking-widest text-orange-400/70 uppercase">problems solved</span>
+                </div>
+              </div>
             </div>
 
             {/* Right side connection widgets */}
@@ -643,10 +783,24 @@ function Home() {
             <span className="font-mono text-3xl font-light text-orange-400/80 mr-2">{"{}"}</span> selected works &amp; experiments
           </h2>
 
+          {/* Phase Filter */}
+          <div className="flex flex-wrap gap-2 mb-8 md:mb-12">
+            <button className="px-4 py-1.5 bg-orange-400 text-[#121216] font-mono text-[10px] font-bold uppercase rounded-full tracking-wider">all (9)</button>
+            <button className="px-4 py-1.5 border border-white/[0.08] text-gray-400 font-mono text-[10px] uppercase rounded-full tracking-wider hover:border-orange-400/40 hover:text-orange-400 transition-all">phase 3</button>
+            <button className="px-4 py-1.5 border border-white/[0.08] text-gray-400 font-mono text-[10px] uppercase rounded-full tracking-wider hover:border-orange-400/40 hover:text-orange-400 transition-all">phase 2</button>
+            <button className="px-4 py-1.5 border border-white/[0.08] text-gray-400 font-mono text-[10px] uppercase rounded-full tracking-wider hover:border-orange-400/40 hover:text-orange-400 transition-all">phase 1</button>
+          </div>
+
           <div className="cards-deck-container">
             
             {/* Project 1 */}
             <article className="glass-card playing-card playing-card-1 p-8 flex flex-col justify-between gap-6">
+              <div className="node" style={{ top: '20px', left: '20px', width: '12px', height: '12px' }} />
+              <div className="node" style={{ top: '20px', right: '20px', width: '10px', height: '10px' }} />
+              <div className="node" style={{ bottom: '20px', left: '20px', width: '8px', height: '8px' }} />
+              <div className="node" style={{ bottom: '20px', right: '20px', width: '6px', height: '6px' }} />
+              <div className="node" style={{ top: '-35px', right: '-35px', width: '110px', height: '110px', opacity: '0.08' }} />
+              <div className="node" style={{ bottom: '-35px', left: '-35px', width: '90px', height: '90px', opacity: '0.08' }} />
               <div className="flex flex-col gap-4">
                 <div className="flex justify-between items-center">
                   <span className="font-mono text-xs text-orange-400/60 font-semibold">01</span>
@@ -671,6 +825,12 @@ function Home() {
 
             {/* Project 2 */}
             <article className="glass-card playing-card playing-card-2 p-8 flex flex-col justify-between gap-6">
+              <div className="node" style={{ top: '20px', left: '20px', width: '12px', height: '12px' }} />
+              <div className="node" style={{ top: '20px', right: '20px', width: '10px', height: '10px' }} />
+              <div className="node" style={{ bottom: '20px', left: '20px', width: '8px', height: '8px' }} />
+              <div className="node" style={{ bottom: '20px', right: '20px', width: '6px', height: '6px' }} />
+              <div className="node" style={{ top: '-35px', right: '-35px', width: '110px', height: '110px', opacity: '0.08' }} />
+              <div className="node" style={{ bottom: '-35px', left: '-35px', width: '90px', height: '90px', opacity: '0.08' }} />
               <div className="flex flex-col gap-4">
                 <div className="flex justify-between items-center">
                   <span className="font-mono text-xs text-orange-400/60 font-semibold">02</span>
@@ -695,6 +855,12 @@ function Home() {
 
             {/* Project 3 */}
             <article className="glass-card playing-card playing-card-3 p-8 flex flex-col justify-between gap-6">
+              <div className="node" style={{ top: '20px', left: '20px', width: '12px', height: '12px' }} />
+              <div className="node" style={{ top: '20px', right: '20px', width: '10px', height: '10px' }} />
+              <div className="node" style={{ bottom: '20px', left: '20px', width: '8px', height: '8px' }} />
+              <div className="node" style={{ bottom: '20px', right: '20px', width: '6px', height: '6px' }} />
+              <div className="node" style={{ top: '-35px', right: '-35px', width: '110px', height: '110px', opacity: '0.08' }} />
+              <div className="node" style={{ bottom: '-35px', left: '-35px', width: '90px', height: '90px', opacity: '0.08' }} />
               <div className="flex flex-col gap-4">
                 <div className="flex justify-between items-center">
                   <span className="font-mono text-xs text-orange-400/60 font-semibold">03</span>
@@ -719,6 +885,12 @@ function Home() {
 
             {/* Project 4 */}
             <article className="glass-card playing-card playing-card-4 p-8 flex flex-col justify-between gap-6">
+              <div className="node" style={{ top: '20px', left: '20px', width: '12px', height: '12px' }} />
+              <div className="node" style={{ top: '20px', right: '20px', width: '10px', height: '10px' }} />
+              <div className="node" style={{ bottom: '20px', left: '20px', width: '8px', height: '8px' }} />
+              <div className="node" style={{ bottom: '20px', right: '20px', width: '6px', height: '6px' }} />
+              <div className="node" style={{ top: '-35px', right: '-35px', width: '110px', height: '110px', opacity: '0.08' }} />
+              <div className="node" style={{ bottom: '-35px', left: '-35px', width: '90px', height: '90px', opacity: '0.08' }} />
               <div className="flex flex-col gap-4">
                 <div className="flex justify-between items-center">
                   <span className="font-mono text-xs text-orange-400/60 font-semibold">04</span>
@@ -743,6 +915,12 @@ function Home() {
 
             {/* Project 5 */}
             <article className="glass-card playing-card playing-card-5 p-8 flex flex-col justify-between gap-6">
+              <div className="node" style={{ top: '20px', left: '20px', width: '12px', height: '12px' }} />
+              <div className="node" style={{ top: '20px', right: '20px', width: '10px', height: '10px' }} />
+              <div className="node" style={{ bottom: '20px', left: '20px', width: '8px', height: '8px' }} />
+              <div className="node" style={{ bottom: '20px', right: '20px', width: '6px', height: '6px' }} />
+              <div className="node" style={{ top: '-35px', right: '-35px', width: '110px', height: '110px', opacity: '0.08' }} />
+              <div className="node" style={{ bottom: '-35px', left: '-35px', width: '90px', height: '90px', opacity: '0.08' }} />
               <div className="flex flex-col gap-4">
                 <div className="flex justify-between items-center">
                   <span className="font-mono text-xs text-orange-400/60 font-semibold">05</span>
@@ -767,6 +945,12 @@ function Home() {
 
             {/* Project 6 */}
             <article className="glass-card playing-card playing-card-6 p-8 flex flex-col justify-between gap-6">
+              <div className="node" style={{ top: '20px', left: '20px', width: '12px', height: '12px' }} />
+              <div className="node" style={{ top: '20px', right: '20px', width: '10px', height: '10px' }} />
+              <div className="node" style={{ bottom: '20px', left: '20px', width: '8px', height: '8px' }} />
+              <div className="node" style={{ bottom: '20px', right: '20px', width: '6px', height: '6px' }} />
+              <div className="node" style={{ top: '-35px', right: '-35px', width: '110px', height: '110px', opacity: '0.08' }} />
+              <div className="node" style={{ bottom: '-35px', left: '-35px', width: '90px', height: '90px', opacity: '0.08' }} />
               <div className="flex flex-col gap-4">
                 <div className="flex justify-between items-center">
                   <span className="font-mono text-xs text-orange-400/60 font-semibold">06</span>
@@ -1109,6 +1293,24 @@ function Home() {
         </div>
       </footer>
 
+      {/* Music Player Panel */}
+      <div className="fixed bottom-0 left-0 w-full z-40 bg-[#120917]/90 backdrop-blur-md border-t border-orange-400/10 px-2 md:px-4 py-3 md:py-4">
+        <div className="max-w-[1100px] mx-auto flex flex-col md:flex-row md:items-center gap-4 md:gap-6">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded bg-orange-400/20 flex items-center justify-center text-orange-400 font-mono text-xs font-bold">♪</div>
+            <div>
+              <div className="font-mono text-[11px] text-orange-300 font-semibold tracking-tight uppercase">Have Fun!!!</div>
+              <div className="font-mono text-[10px] text-gray-500">Have Fun!!!</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setIsMusicPlaying(!isMusicPlaying)} className="px-6 py-2 bg-orange-400 text-[#121216] font-mono text-xs font-bold uppercase tracking-wider rounded-full hover:bg-orange-300 hover:shadow-[0_0_20px_rgba(224,122,95,0.4)] transition-all">
+              {isMusicPlaying ? 'stop' : 'play music'}
+            </button>
+          </div>
+        </div>
+      </div>
+
     </div>
   );
 }
@@ -1327,7 +1529,7 @@ function App() {
           <Route path="/creative" element={<CreativeCorner />} />
         </Routes>
 
-        <audio loop ref={audioRef} className="hidden" src="/music/lofi.mp3" />
+        <audio loop ref={audioRef} className="hidden" src="/music/bg-music.mp3" />
       </div>
     </PortfolioContext.Provider>
   );

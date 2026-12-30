@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Particles, { initParticlesEngine } from "@tsparticles/react";
 import { loadSlim } from "@tsparticles/slim";
-import { PortfolioContext } from "./App";
+import { PortfolioContext } from "./PortfolioContext";
 
 export default function GestureDetector() {
     const { 
@@ -11,7 +11,6 @@ export default function GestureDetector() {
       setIsMusicPlaying, 
       isAgentActive, 
       setIsAgentActive,
-      isRainActive,
       setIsRainActive,
       gesture,
       setGesture

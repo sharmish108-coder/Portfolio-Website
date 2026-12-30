@@ -722,16 +722,23 @@ async function initCodolioStats() {
       if (solvedEl && cardDetails.totalQuestionsSolved) solvedEl.textContent = cardDetails.totalQuestionsSolved;
       if (activeDaysEl && cardDetails.totalActiveDays) activeDaysEl.textContent = cardDetails.totalActiveDays;
     }
+  } else {
+    // Codolio API unavailable — keep existing fallback text
+    console.warn('Codolio user/details API unavailable for userKey=YuviGarg');
   }
 
   const projectsData = await fetchJson('https://api.codolio.com/dev/project/config?userKey=YuviGarg');
   if (projectsData && projectsData.status && projectsData.status.success && projectsData.data && projectsData.data.projectIds) {
     if (projectsEl) projectsEl.textContent = projectsData.data.projectIds.length;
+  } else {
+    console.warn('Codolio project/config API unavailable for userKey=YuviGarg');
   }
 
   const githubData = await fetchJson('https://api.github.com/users/Yuvika108');
   if (githubData && typeof githubData.public_repos !== 'undefined') {
     if (githubEl) githubEl.textContent = githubData.public_repos;
+  } else {
+    console.warn('GitHub API unavailable for user=Yuvika108');
   }
 }
 

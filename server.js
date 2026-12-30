@@ -34,6 +34,15 @@ const upload = multer({
 });
 
 const DATA_FILE = path.join(__dirname, 'artworks.json');
+const UPLOAD_PASSWORD = process.env.UPLOAD_PASSWORD || 'Yuv1G@rg';
+
+function requirePassword(req, res, next) {
+  const provided = req.headers['x-upload-password'] || req.body.password;
+  if (provided === UPLOAD_PASSWORD) {
+    return next();
+  }
+  return res.status(401).json({ error: 'Unauthorized: invalid or missing upload password' });
+}
 
 function readData() {
   if (!fs.existsSync(DATA_FILE)) return [];
@@ -49,7 +58,7 @@ app.get('/api/artworks', (req, res) => {
 });
 
 // POST upload new artwork
-app.post('/api/upload', upload.single('artwork'), (req, res) => {
+app.post('/api/upload', upload.single('artwork'), requirePassword, (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
 
   const title = req.body.title || 'Untitled';
@@ -65,7 +74,7 @@ app.post('/api/upload', upload.single('artwork'), (req, res) => {
 });
 
 // DELETE artwork
-app.delete('/api/artworks/:id', (req, res) => {
+app.delete('/api/artworks/:id', requirePassword, (req, res) => {
   let data = readData();
   const idToDelete = parseInt(req.params.id);
   const item = data.find(d => d.id === idToDelete);
