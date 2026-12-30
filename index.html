@@ -823,6 +823,15 @@
       position: relative;
       overflow-x: clip;
       background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 20%, var(--pink-soft) 0%, transparent 40%),
+        radial-gradient(circle at 88% 14%, var(--yellow-soft) 0%, transparent 36%),
+        radial-gradient(circle at 50% 85%, var(--pink-mid) 0%, transparent 32%),
+        radial-gradient(circle at 80% 60%, var(--bg-butter) 0%, transparent 30%),
+        radial-gradient(rgba(43, 20, 32, 0.05) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 24px 24px;
+      background-position: 0 0, 0 0, 0 0, 0 0, 0 0;
+      background-repeat: repeat, repeat, repeat, repeat, repeat;
     }
     @media (prefers-reduced-motion: reduce) {
       .profile-card-clean {
