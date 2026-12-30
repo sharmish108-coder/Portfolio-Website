@@ -4107,29 +4107,39 @@
         }
       });
 
-      // Spacebar toggles voice recognition on/off
+      // Spacebar toggles voice recognition on/off (does NOT scroll)
+      // Up / Down arrows scroll the website
       document.addEventListener("keydown", (e) => {
+        // Arrow keys always scroll (regardless of voice support)
+        if (e.code === "ArrowUp" || e.code === "ArrowDown") {
+          e.preventDefault();
+          const step = e.code === "ArrowUp" ? -80 : 80;
+          window.scrollBy({ top: step, behavior: "smooth" });
+          return;
+        }
         if (!SpeechRecognition) return;
-        if (e.code !== "Space") return;
-        e.preventDefault();
-        voiceEnabled = !voiceEnabled;
-        if (voiceEnabled) {
-          voiceToggleBtn.classList.remove("bg-white", "text-[#2B1420]");
-          voiceToggleBtn.classList.add("bg-[#22C55E]", "text-white");
-          voiceDot.style.background = "#22C55E";
-          voiceText.textContent = "VOICE ON (SPACE to toggle)";
-          try {
-            initVoiceRecognition();
-            voiceRecognition.start();
-          } catch (err) {
-            console.warn("Voice start failed:", err);
+        if (e.code === "Space") {
+          e.preventDefault();
+          voiceEnabled = !voiceEnabled;
+          if (voiceEnabled) {
+            voiceToggleBtn.classList.remove("bg-white", "text-[#2B1420]");
+            voiceToggleBtn.classList.add("bg-[#22C55E]", "text-white");
+            voiceDot.style.background = "#22C55E";
+            voiceText.textContent = "VOICE ON (SPACE to toggle)";
+            try {
+              initVoiceRecognition();
+              voiceRecognition.start();
+            } catch (err) {
+              console.warn("Voice start failed:", err);
+            }
+          } else {
+            voiceToggleBtn.classList.remove("bg-[#22C55E]", "text-white");
+            voiceToggleBtn.classList.add("bg-white", "text-[#2B1420]");
+            voiceDot.style.background = "#633D50";
+            voiceText.textContent = "VOICE OFF (SPACE to toggle)";
+            try { voiceRecognition.stop(); } catch (e) { /* ignore */ }
           }
-        } else {
-          voiceToggleBtn.classList.remove("bg-[#22C55E]", "text-white");
-          voiceToggleBtn.classList.add("bg-white", "text-[#2B1420]");
-          voiceDot.style.background = "#633D50";
-          voiceText.textContent = "VOICE OFF (SPACE to toggle)";
-          try { voiceRecognition.stop(); } catch (e) { /* ignore */ }
+          return;
         }
       });
       document.getElementById("aanya-close-btn").addEventListener("click", closeAanya);
