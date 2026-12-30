@@ -1442,8 +1442,11 @@
     <!-- Voice Activation Toggle -->
     <button id="voice-toggle-btn" type="button"
       class="px-3 py-2 rounded-full bg-white border-2 border-[#2B1420] text-[#2B1420] text-[10px] font-bold tracking-wider shadow-[3px_3px_0_#2B1420] hover:bg-[#FFF5C2] transition-all flex items-center gap-1.5"
-      title="Voice activation: say 'Aanya'">
-      <span id="voice-dot" class="w-2 h-2 rounded-full bg-[#633D50]"></span>
+      title="Voice activation: say 'Hello Aanny'">
+      <span id="voice-dot" class="w-2 h-2 rounded-full bg-[#633D50] relative"></span>
+      <!-- Listening mic icon waves -->
+      <span id="voice-listening" class="hidden absolute inset-0 rounded-full border-2 border-[#22C55E]/40 animate-ping pointer-events-none"></span>
+      <span id="voice-mic" class="hidden text-[#22C55E] animate-pulse font-bold text-xs mx-1">🎙️</span>
       <span id="voice-text">VOICE OFF</span>
     </button>
   </div>
@@ -4032,6 +4035,20 @@
       const voiceToggleBtn = document.getElementById("voice-toggle-btn");
       const voiceDot = document.getElementById("voice-dot");
       const voiceText = document.getElementById("voice-text");
+      const voiceListening = document.getElementById("voice-listening");
+      const voiceMic = document.getElementById("voice-mic");
+
+      function setVoiceListening(listening) {
+        if (listening) {
+          voiceListening.classList.remove("hidden");
+          voiceMic.classList.remove("hidden");
+          voiceDot.style.background = "#22C55E";
+        } else {
+          voiceListening.classList.add("hidden");
+          voiceMic.classList.add("hidden");
+          voiceDot.style.background = voiceEnabled ? "#22C55E" : "#633D50";
+        }
+      }
 
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
@@ -4046,6 +4063,10 @@
         voiceRecognition.continuous = true;
         voiceRecognition.interimResults = false;
         voiceRecognition.lang = "en-US";
+
+        voiceRecognition.onstart = () => setVoiceListening(true);
+        voiceRecognition.onsoundstart = () => setVoiceListening(true);
+        voiceRecognition.onend = () => setVoiceListening(false);
 
         voiceRecognition.onresult = (event) => {
           for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -4067,6 +4088,7 @@
 
         voiceRecognition.onerror = (event) => {
           console.warn("Voice recognition error:", event.error);
+          setVoiceListening(false);
           if (event.error === "not-allowed") {
             voiceEnabled = false;
             voiceToggleBtn.classList.remove("bg-[#22C55E]", "text-white");
