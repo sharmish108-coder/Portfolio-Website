@@ -188,8 +188,8 @@
     .polaroid-card {
       position: relative;
       width: 100%;
-      max-width: 300px;
-      height: 360px;
+      max-width: 290px;
+      height: 320px;
       background: var(--surface);
       border: 2px solid var(--ink);
       border-radius: 18px;
@@ -681,7 +681,7 @@
       const tilts = [-2.2, 1.8, -1.2, 2.4, 1.6, -2.0, 1.4, -1.5];
       grid.innerHTML = items.map((item, i) => `
         <button type="button" data-cidx="${i}" class="polaroid-card text-left w-full" style="transform: rotate(${tilts[i % tilts.length]}deg);">
-          <div class="aspect-[4/3] rounded-xl overflow-hidden border border-[#2B1420]/20 bg-[#FFF8D6] mb-3">
+          <div class="aspect-square rounded-xl overflow-hidden border border-[#2B1420]/20 bg-[#FFF8D6] mb-3">
             <img src="${item.src}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"
               class="w-full h-full object-cover object-center block"
               onerror="this.parentElement.innerHTML = getCreativeArtSVG(${i})" />
