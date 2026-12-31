@@ -711,16 +711,27 @@
       document.getElementById("creative-modal").classList.remove("hidden");
     }
 
-    // Web Audio lo-fi player
-    const bgAudio = document.getElementById("bg-audio");
+    // Background audio file player (bg-music.mp3)
+    // =========================================================================
     let isPlaying = false;
-    let bgAudioEl = bgAudio || null;
     let audioUnlocked = false;
+
+    function getBgAudio() {
+      const el = document.getElementById("bg-audio");
+      if (!el) {
+        const audio = new Audio("/music/bg-music.mp3");
+        audio.loop = true;
+        audio.crossOrigin = "anonymous";
+        document.body.appendChild(audio);
+        return audio;
+      }
+      return el;
+    }
 
     function unlockAudio() {
       if (audioUnlocked) return;
       audioUnlocked = true;
-      const el = ensureBgAudio();
+      const el = getBgAudio();
       el.play().catch(() => {});
       document.removeEventListener("click", unlockAudio);
       document.removeEventListener("keydown", unlockAudio);
@@ -731,26 +742,32 @@
     function startMusic() {
       try {
         if (isPlaying) return;
-        const el = bgAudioEl || ensureBgAudio();
-        el.load();
-        el.play().then(() => {
-          isPlaying = true;
-          document.getElementById("eq-wrap").classList.add("playing");
-          document.getElementById("nav-music-dot").className = "inline-block w-2 h-2 rounded-full bg-[#22C55E] animate-ping";
-          document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="music" class="w-3.5 h-3.5"></i> PLAYING...</span>';
-          if (window.lucide) lucide.createIcons();
-        }).catch((err) => {
-          console.log("Audio play failed:", err);
-          isPlaying = false;
-          // First click unlocks browser audio policy; second click will play
-          document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> PLAY MUSIC</span>';
-          if (window.lucide) lucide.createIcons();
-        });
-      } catch (e) { showToast("Audio unavailable in this browser."); }
+        const el = getBgAudio();
+        const playPromise = el.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            isPlaying = true;
+            document.getElementById("eq-wrap").classList.add("playing");
+            document.getElementById("nav-music-dot").className = "inline-block w-2 h-2 rounded-full bg-[#22C55E] animate-ping";
+            document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="music" class="w-3.5 h-3.5"></i> PLAYING...</span>';
+            if (window.lucide) lucide.createIcons();
+          }).catch((err) => {
+            console.log("Audio play failed:", err);
+            isPlaying = false;
+            // First click unlocks browser audio; second click will play
+            document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> PLAY MUSIC</span>';
+            if (window.lucide) lucide.createIcons();
+          });
+        }
+      } catch (e) {
+        console.log("Audio error:", e);
+        showToast("Audio unavailable in this browser.");
+      }
     }
+
     function stopMusic() {
       isPlaying = false;
-      const el = bgAudioEl;
+      const el = getBgAudio();
       if (el) {
         el.pause();
         el.currentTime = 0;
@@ -759,17 +776,6 @@
       document.getElementById("nav-music-dot").className = "inline-block w-2 h-2 rounded-full bg-[var(--pink)]";
       document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> PLAY MUSIC</span>';
       if (window.lucide) lucide.createIcons();
-    }
-    function ensureBgAudio() {
-      if (bgAudioEl) return bgAudioEl;
-      const el = document.getElementById("bg-audio");
-      if (el) { bgAudioEl = el; return el; }
-      const audio = new Audio("/music/bg-music.mp3");
-      audio.loop = true;
-      audio.crossOrigin = "anonymous";
-      document.body.appendChild(audio);
-      bgAudioEl = audio;
-      return audio;
     }
 
     function updateClock() {

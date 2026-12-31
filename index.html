@@ -2814,13 +2814,24 @@
     // 6. BACKGROUND AUDIO FILE PLAYER (bg-music.mp3)
     // =========================================================================
     let isPlaying = false;
-    let bgAudioEl = null;
     let audioUnlocked = false;
+
+    function getBgAudio() {
+      const el = document.getElementById("bg-audio");
+      if (!el) {
+        const audio = new Audio("/music/bg-music.mp3");
+        audio.loop = true;
+        audio.crossOrigin = "anonymous";
+        document.body.appendChild(audio);
+        return audio;
+      }
+      return el;
+    }
 
     function unlockAudio() {
       if (audioUnlocked) return;
       audioUnlocked = true;
-      const el = ensureBgAudio();
+      const el = getBgAudio();
       el.play().catch(() => {});
       document.removeEventListener("click", unlockAudio);
       document.removeEventListener("keydown", unlockAudio);
@@ -2828,37 +2839,24 @@
     document.addEventListener("click", unlockAudio, { once: true });
     document.addEventListener("keydown", unlockAudio, { once: true });
 
-    function ensureBgAudio() {
-      if (bgAudioEl) return bgAudioEl;
-      const el = document.getElementById("bg-audio");
-      if (el) {
-        bgAudioEl = el;
-        return el;
-      }
-      // Create dynamically if missing from DOM
-      const audio = new Audio("/music/bg-music.mp3");
-      audio.loop = true;
-      audio.crossOrigin = "anonymous";
-      document.body.appendChild(audio);
-      bgAudioEl = audio;
-      return audio;
-    }
-
     function startMusic() {
       try {
         if (isPlaying) return;
-        const el = bgAudioEl || ensureBgAudio();
-        el.load();
-        el.play().then(() => {
-          isPlaying = true;
-          document.getElementById("eq-wrap").classList.add("playing");
-          document.getElementById("nav-music-dot").className = "inline-block w-2 h-2 rounded-full bg-[#22C55E] animate-ping";
-          document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="music" class="w-3.5 h-3.5"></i> PLAYING...</span>'; if (window.lucide) lucide.createIcons();
-        }).catch((err) => {
-          console.log("Audio play failed:", err);
-          isPlaying = false;
-          document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> PLAY MUSIC</span>'; if (window.lucide) lucide.createIcons();
-        });
+        const el = getBgAudio();
+        const playPromise = el.play();
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            isPlaying = true;
+            document.getElementById("eq-wrap").classList.add("playing");
+            document.getElementById("nav-music-dot").className = "inline-block w-2 h-2 rounded-full bg-[#22C55E] animate-ping";
+            document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="music" class="w-3.5 h-3.5"></i> PLAYING...</span>'; if (window.lucide) lucide.createIcons();
+          }).catch((err) => {
+            console.log("Audio play failed:", err);
+            isPlaying = false;
+            // First click unlocks browser audio; second click will play
+            document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> PLAY MUSIC</span>'; if (window.lucide) lucide.createIcons();
+          });
+        }
       } catch (e) {
         console.log("Audio error:", e);
         showToast("Audio unavailable in this browser.");
@@ -2867,9 +2865,10 @@
 
     function stopMusic() {
       isPlaying = false;
-      if (bgAudioEl) {
-        bgAudioEl.pause();
-        bgAudioEl.currentTime = 0;
+      const el = getBgAudio();
+      if (el) {
+        el.pause();
+        el.currentTime = 0;
       }
       document.getElementById("eq-wrap").classList.remove("playing");
       document.getElementById("nav-music-dot").className = "inline-block w-2 h-2 rounded-full bg-[#E83E8C]";
