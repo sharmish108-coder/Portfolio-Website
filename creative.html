@@ -715,23 +715,37 @@
     const bgAudio = document.getElementById("bg-audio");
     let isPlaying = false;
     let bgAudioEl = bgAudio || null;
+    let audioUnlocked = false;
+
+    function unlockAudio() {
+      if (audioUnlocked) return;
+      audioUnlocked = true;
+      const el = ensureBgAudio();
+      el.play().catch(() => {});
+      document.removeEventListener("click", unlockAudio);
+      document.removeEventListener("keydown", unlockAudio);
+    }
+    document.addEventListener("click", unlockAudio, { once: true });
+    document.addEventListener("keydown", unlockAudio, { once: true });
+
     function startMusic() {
       try {
         if (isPlaying) return;
         const el = bgAudioEl || ensureBgAudio();
         el.load();
-        const playPromise = el.play();
-        if (playPromise !== undefined) {
-          playPromise.catch((err) => {
-            console.log("Audio play failed:", err);
-            showToast("Audio blocked by browser — click the PLAY MUSIC button again.");
-          });
-        }
-        isPlaying = true;
-        document.getElementById("eq-wrap").classList.add("playing");
-        document.getElementById("nav-music-dot").className = "inline-block w-2 h-2 rounded-full bg-[#22C55E] animate-ping";
-        document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="music" class="w-3.5 h-3.5"></i> PLAYING...</span>';
-        if (window.lucide) lucide.createIcons();
+        el.play().then(() => {
+          isPlaying = true;
+          document.getElementById("eq-wrap").classList.add("playing");
+          document.getElementById("nav-music-dot").className = "inline-block w-2 h-2 rounded-full bg-[#22C55E] animate-ping";
+          document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="music" class="w-3.5 h-3.5"></i> PLAYING...</span>';
+          if (window.lucide) lucide.createIcons();
+        }).catch((err) => {
+          console.log("Audio play failed:", err);
+          isPlaying = false;
+          // First click unlocks browser audio policy; second click will play
+          document.getElementById("music-play-btn").innerHTML = '<span class="inline-flex items-center justify-center gap-1.5"><i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i> PLAY MUSIC</span>';
+          if (window.lucide) lucide.createIcons();
+        });
       } catch (e) { showToast("Audio unavailable in this browser."); }
     }
     function stopMusic() {
