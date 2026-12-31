@@ -189,127 +189,37 @@
       position: relative;
       width: 100%;
       max-width: 300px;
-      height: 460px;
-      background:
-        linear-gradient(135deg, rgba(255, 255, 255, 0.03) 0%, rgba(255, 255, 255, 0.01) 100%),
-        radial-gradient(circle at 10% 10%, var(--pink) 0%, transparent 35%),
-        radial-gradient(circle at 90% 90%, var(--yellow) 0%, transparent 35%);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 24px;
-      padding: 1.75rem;
-      overflow: hidden;
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.05),
-        0 20px 50px -10px rgba(43, 20, 32, 0.5),
-        0 0 0 1px rgba(255, 255, 255, 0.02);
-      transition:
-        transform 0.8s cubic-bezier(0.23, 1, 0.32, 1),
-        box-shadow 0.8s ease,
-        border-color 0.8s ease,
-        background 0.8s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      animation: polaroidRise 0.9s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
-      transform-style: preserve-3d;
+      height: 420px;
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      border-radius: 18px;
+      padding: 12px 12px 18px;
+      box-shadow: 0 10px 24px rgba(43, 20, 32, 0.09);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
       cursor: pointer;
+      overflow: hidden;
+      animation: polaroidRise 0.7s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
     }
 
-    .polaroid-card::before {
-      content: '';
-      position: absolute;
-      inset: -2px;
-      border-radius: 24px;
-      padding: 2px;
-      background: linear-gradient(
-        90deg,
-        transparent 0%,
-        var(--pink) 20%,
-        var(--yellow) 40%,
-        var(--pink) 60%,
-        var(--yellow) 80%,
-        transparent 100%
-      );
-      background-size: 300% 300%;
-      -webkit-mask:
-        linear-gradient(#fff 0 0) content-box,
-        linear-gradient(#fff 0 0);
-      -webkit-mask-composite: destination-out;
-      mask-composite: exclude;
-      pointer-events: none;
-      z-index: 0;
-      animation: borderRotate 4s linear infinite;
-      opacity: 0;
-      transition: opacity 0.6s ease;
-    }
-    .polaroid-card:hover::before {
-      opacity: 1;
-    }
-
-    .polaroid-card::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(
-        circle at 30% 30%,
-        var(--pink) 0%,
-        transparent 45%
-      );
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .polaroid-card:hover {
-      transform: rotate(0deg) translateY(-56px) scale(1.1) !important;
-      z-index: 400 !important;
-      border-color: var(--pink) !important;
-      box-shadow:
-        0 40px 80px -15px rgba(232, 62, 140, 0.35),
-        inset 0 1px 1px rgba(255, 255, 255, 0.1) !important;
-    }
-
-    .polaroid-card::before {
-      animation: borderRotate 4s linear infinite;
-    }
-
-    @keyframes borderRotate {
-      0% { background-position: 0% 50%; }
-      100% { background-position: 100% 50%; }
-    }
-
-    @keyframes polaroidRise {
-      from { opacity: 0; transform: translateY(60px) rotateX(-10deg) scale(0.9); }
-      to { opacity: 1; transform: translateY(0) rotateX(0) scale(1); }
-    }
-
+    .polaroid-card:nth-child(1) { animation-delay: 0.05s; }
     .polaroid-card:nth-child(2) { animation-delay: 0.15s; }
     .polaroid-card:nth-child(3) { animation-delay: 0.25s; }
     .polaroid-card:nth-child(4) { animation-delay: 0.35s; }
     .polaroid-card:nth-child(5) { animation-delay: 0.45s; }
 
-    .polaroid-card:active {
-      transform: scale(0.94) !important;
+    @keyframes polaroidRise {
+      from { opacity: 0; transform: translateY(30px) rotate(-2deg) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
     }
 
-    .tape-strip {
-      position: absolute;
-      top: -11px;
-      left: 50%;
-      transform: translateX(-50%) rotate(-3deg);
-      width: 68px;
-      height: 22px;
-      background: rgba(255, 212, 59, 0.82);
-      border: 1px solid rgba(217, 155, 0, 0.35);
-      border-radius: 3px;
-      box-shadow: 0 2px 6px rgba(43, 20, 32, 0.08);
-      pointer-events: none;
+    .polaroid-card:hover {
+      transform: rotate(0deg) translateY(-8px) scale(1.03) !important;
+      box-shadow: 0 18px 34px rgba(232, 62, 140, 0.22), 4px 4px 0 var(--yellow);
+      z-index: 10;
     }
-    .tape-pink {
-      background: rgba(255, 168, 206, 0.82);
-      border-color: rgba(232, 62, 140, 0.32);
-      transform: translateX(-50%) rotate(2.5deg);
+
+    .polaroid-card:active {
+      transform: scale(0.97) !important;
     }
 
     .library-prose p { margin: 0 0 16px; line-height: 1.75; color: var(--ink); }
@@ -771,14 +681,6 @@
       const tilts = [-2.2, 1.8, -1.2, 2.4, 1.6, -2.0, 1.4, -1.5];
       grid.innerHTML = items.map((item, i) => `
         <button type="button" data-cidx="${i}" class="polaroid-card text-left w-full" style="transform: rotate(${tilts[i % tilts.length]}deg);">
-          <div class="corner-accent tl"></div>
-          <div class="corner-accent tr"></div>
-          <div class="corner-accent bl"></div>
-          <div class="corner-accent br"></div>
-          <div class="ink-blot ink-blot-1"></div>
-          <div class="ink-blot ink-blot-2"></div>
-          <div class="card-glare"></div>
-          <div class="tape-strip ${i % 2 === 1 ? 'tape-pink' : ''}"></div>
           <div class="aspect-[4/3] rounded-xl overflow-hidden border border-[#2B1420]/20 bg-[#FFF8D6] mb-3">
             <img src="${item.src}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async"
               class="w-full h-full object-cover object-center block"
